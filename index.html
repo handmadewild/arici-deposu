@@ -6,33 +6,130 @@
 <meta name="description" content="Arıcı Deposu - Arıcılık malzemeleri ve ekipmanları">
 <title>Arıcı Deposu | Arıcılık Malzemeleri</title>
 <style>
-:root{--dark:#0b2218;--green:#174331;--gold:#f3ad28;--bg:#f7f7f3;--ink:#20251f;--muted:#68736b;--line:#e4e8e2;--white:#fff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
-button,input,select,textarea{font:inherit}button{cursor:pointer}
-.topline{background:#8a4b08;color:white;text-align:center;padding:7px 12px;font-size:13px;font-weight:700}
-header{position:sticky;top:0;z-index:20;background:var(--dark);color:white;padding:13px max(4%,calc((100% - 1180px)/2));display:flex;align-items:center;gap:14px;flex-wrap:wrap;box-shadow:0 3px 12px #0002}
-.brand{font-size:22px;font-weight:850;color:var(--gold);white-space:nowrap}
-.search{flex:1;min-width:190px}.search input{width:100%;padding:11px 15px;border:1px solid #789083;border-radius:24px;background:#ffffff16;color:white;outline:none}.search input::placeholder{color:#d2ddd5}
-.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pill{border:0;border-radius:22px;padding:9px 14px;font-weight:750;text-decoration:none;display:inline-block}.gold{background:var(--gold);color:#171717}.outline{background:#ffffff15;color:white;border:1px solid #d6a84d}
-.hero{background:linear-gradient(120deg,#0b2218,#23563b);color:white;padding:34px max(5%,calc((100% - 1120px)/2));border-bottom:4px solid var(--gold)}
-.hero h1{margin:0 0 8px;font-size:clamp(24px,4vw,34px)}.hero h1 span{color:var(--gold)}.hero p{margin:0;color:#e2eee5;max-width:680px}
-main{max-width:1180px;margin:24px auto;padding:0 18px}
-.categories{display:flex;gap:8px;overflow:auto;padding:4px 0 16px}.cat{white-space:nowrap;border:1px solid var(--line);background:white;border-radius:22px;padding:9px 15px;font-weight:700}.cat.active,.cat:hover{background:var(--dark);color:var(--gold);border-color:var(--dark)}
-.info{font-size:13px;color:var(--muted);margin:0 0 14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:17px}
-.card{background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 3px 12px #1025150a}
-.photo{height:160px;background:#eef1eb;display:grid;place-items:center;font-size:54px;overflow:hidden}.photo img{width:100%;height:100%;object-fit:cover}
-.details{padding:14px;display:flex;flex-direction:column;flex:1}.category{font-size:11px;text-transform:uppercase;color:#36704e;font-weight:800;letter-spacing:.04em}.details h3{font-size:16px;margin:5px 0}.details p{font-size:13px;color:var(--muted);margin:0 0 13px;flex:1}.price{font-size:20px;font-weight:850;color:#9b5600}.stock{font-size:12px;color:var(--muted);margin:5px 0 10px}.add{width:100%;border:0;border-radius:9px;padding:10px;background:var(--dark);color:white;font-weight:750}.add:disabled{background:#aab2ac;cursor:not-allowed}
-footer{margin-top:45px;background:var(--dark);color:#e6eee8;text-align:center;padding:30px 16px}footer strong{color:var(--gold)}.social{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:16px 0}.social a{color:white;text-decoration:none;border-radius:22px;padding:9px 15px;font-weight:700;background:#ffffff1c}
-.overlay{display:none;position:fixed;inset:0;background:#0009;z-index:40;justify-content:flex-end}.overlay.open{display:flex}.drawer{background:white;width:min(430px,100%);height:100%;padding:20px;display:flex;flex-direction:column}.drawer-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px}.drawer-head h2{margin:0;font-size:20px}.close{border:0;background:none;font-size:28px}.cart-list{flex:1;overflow:auto;padding:10px 0}.cart-row{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.qty{display:flex;align-items:center;gap:8px}.qty button{width:27px;height:27px;border:1px solid var(--line);background:#f5f6f3;border-radius:6px}.cart-foot{border-top:1px solid var(--line);padding-top:14px}.total{display:flex;justify-content:space-between;font-weight:850;font-size:19px;margin-bottom:12px}.wide{width:100%;padding:12px;border:0;border-radius:9px;color:white;font-weight:800;margin:4px 0}.wa{background:#159447}.ig{background:#c52d69}
-.admin-overlay{display:none;position:fixed;inset:0;background:#000a;z-index:50;align-items:center;justify-content:center;padding:14px}.admin-overlay.open{display:flex}.admin{background:white;border-radius:15px;width:min(900px,100%);max-height:92vh;overflow:auto}.admin-head{background:var(--dark);color:white;padding:15px 18px;display:flex;justify-content:space-between;align-items:center}.admin-head h2{font-size:18px;margin:0}.admin-body{padding:18px}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}.tab{border:1px solid var(--line);background:#f5f6f3;border-radius:8px;padding:8px 12px;font-weight:700}.tab.active{background:var(--dark);color:white}.pane{display:none}.pane.active{display:block}.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px;margin-bottom:12px}.formgrid input,.formgrid select,.formgrid textarea{width:100%;padding:10px;border:1px solid #ccd4cc;border-radius:8px;background:white}.primary{background:var(--dark);color:white;border:0;border-radius:8px;padding:10px 15px;font-weight:750}.danger{background:#b42318;color:white;border:0;border-radius:6px;padding:5px 8px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);white-space:nowrap}.muted{color:var(--muted);font-size:13px}.notice{background:#fff7df;border:1px solid #f0d38b;border-radius:9px;padding:11px;margin:10px 0;font-size:13px}
-@media(max-width:600px){header{padding:10px 14px}.brand{font-size:19px}.actions{width:100%}.actions .pill{flex:1;text-align:center}.hero{padding:25px 18px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.photo{height:125px}.details{padding:10px}.details h3{font-size:14px}.price{font-size:17px}.add{font-size:13px;padding:9px}}
+:root{
+  --dark:#0b2218;--green:#174331;--gold:#f3ad28;--gold-hover:#df9b18;
+  --bg:#f6f7f2;--ink:#1d241f;--muted:#636f67;--line:#e2e6df;--white:#fff;
+  --danger:#b42318;--ok:#15803d;--warn:#b45309;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.topline{background:#8a4b08;color:#fff;text-align:center;padding:7px 12px;font-size:13px;font-weight:700}
+header{position:sticky;top:0;z-index:25;background:var(--dark);color:#fff;padding:12px max(4%,calc((100% - 1180px)/2));display:flex;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 4px 16px #0003}
+.brand{font-size:21px;font-weight:850;color:var(--gold);white-space:nowrap;letter-spacing:-.01em}
+.search{flex:1;min-width:190px}
+.search input{width:100%;padding:10px 15px;border:1px solid #597265;border-radius:24px;background:#ffffff18;color:#fff;outline:none;transition:.2s}
+.search input:focus{border-color:var(--gold);background:#ffffff24}
+.search input::placeholder{color:#cdd9d1}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{border:0;border-radius:22px;padding:9px 14px;font-weight:750;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+.gold{background:var(--gold);color:#171717}.gold:hover{background:var(--gold-hover)}
+.outline{background:#ffffff15;color:#fff;border:1px solid #d6a84d}.outline:hover{background:#ffffff26}
+.hero{background:linear-gradient(125deg,#0b2218,#1f4e37);color:#fff;padding:34px max(5%,calc((100% - 1120px)/2));border-bottom:4px solid var(--gold)}
+.hero h1{margin:0 0 8px;font-size:clamp(24px,4vw,34px);line-height:1.2}.hero h1 span{color:var(--gold)}
+.hero p{margin:0;color:#e0ede4;max-width:680px}
+main{max-width:1180px;margin:22px auto;padding:0 18px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.categories{display:flex;gap:8px;overflow:auto;padding:4px 0;max-width:100%}
+.cat{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:22px;padding:8px 15px;font-weight:700;transition:.15s}
+.cat.active,.cat:hover{background:var(--dark);color:var(--gold);border-color:var(--dark)}
+.filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.filters select{padding:8px 12px;border:1px solid #cfd6cf;border-radius:10px;background:#fff;font-size:14px}
+.checkpill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:650;background:#fff;border:1px solid var(--line);padding:7px 12px;border-radius:10px;cursor:pointer;user-select:none}
+.info{font-size:13px;color:var(--muted);margin:6px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:17px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 3px 12px #1025150a;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 20px #10251514}
+.photo{position:relative;height:175px;background:#eef2eb;display:grid;place-items:center;font-size:56px;overflow:hidden;cursor:pointer}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.emoji-fb{display:grid;place-items:center;width:100%;height:100%}
+.badge-stock{position:absolute;top:10px;left:10px;z-index:2;padding:3px 9px;border-radius:14px;font-size:11px;font-weight:800;color:#fff}
+.badge-out{background:var(--danger)}.badge-low{background:var(--warn)}
+.details{padding:14px;display:flex;flex-direction:column;flex:1}
+.category{font-size:11px;text-transform:uppercase;color:#2f6c49;font-weight:800;letter-spacing:.04em}
+.details h3{font-size:16px;margin:5px 0;cursor:pointer;line-height:1.3}.details h3:hover{color:var(--green)}
+.details p{font-size:13px;color:var(--muted);margin:0 0 13px;flex:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.price{font-size:20px;font-weight:850;color:#9b5600}
+.stock{font-size:12px;color:var(--muted);margin:4px 0 10px}
+.add{width:100%;border:0;border-radius:9px;padding:10px;background:var(--dark);color:#fff;font-weight:750;transition:.15s}
+.add:hover:not(:disabled){background:var(--green)}
+.add:disabled{background:#aab2ac;cursor:not-allowed}
+footer{margin-top:48px;background:var(--dark);color:#e6eee8;text-align:center;padding:32px 16px}
+footer strong{color:var(--gold);font-size:18px}
+.social{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:16px 0}
+.social a{color:#fff;text-decoration:none;border-radius:22px;padding:9px 15px;font-weight:700;background:#ffffff1c;transition:.15s}
+.social a:hover{background:#ffffff30}
+
+.overlay{display:none;position:fixed;inset:0;background:#0009;z-index:40;justify-content:flex-end}
+.overlay.open{display:flex}
+.drawer{background:#fff;width:min(450px,100%);height:100%;padding:18px;display:flex;flex-direction:column;box-shadow:-6px 0 24px #0003}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px}
+.drawer-head h2{margin:0;font-size:19px}
+.close{border:0;background:none;font-size:28px;line-height:1;padding:2px 6px;color:inherit}
+.cart-scroll{flex:1;overflow:auto;padding:8px 0}
+.cart-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.qty{display:flex;align-items:center;gap:7px}
+.qty button{width:28px;height:28px;border:1px solid var(--line);background:#f5f6f3;border-radius:7px;font-weight:700}
+.cust-box{background:#f8faf7;border:1px solid var(--line);border-radius:10px;padding:11px;margin-top:12px}
+.cust-box h4{margin:0 0 8px;font-size:13px;color:var(--green)}
+.cust-box input,.cust-box textarea{width:100%;padding:8px 10px;border:1px solid #d0d7cf;border-radius:7px;margin-bottom:7px;font-size:13px;background:#fff}
+.cart-foot{border-top:1px solid var(--line);padding-top:12px}
+.sum-line{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:4px}
+.total{display:flex;justify-content:space-between;font-weight:850;font-size:19px;margin:8px 0 10px}
+.wide{width:100%;padding:11px;border:0;border-radius:9px;color:#fff;font-weight:800;margin:4px 0}
+.wa{background:#159447}.ig{background:#c52d69}
+.clear-btn{background:none;border:0;color:var(--danger);font-size:12px;font-weight:700;padding:4px 0;text-decoration:underline}
+
+.modal-overlay{display:none;position:fixed;inset:0;background:#000a;z-index:50;align-items:center;justify-content:center;padding:14px}
+.modal-overlay.open{display:flex}
+.modal-box{background:#fff;border-radius:15px;width:min(560px,100%);max-height:92vh;overflow:auto;box-shadow:0 12px 36px #0005}
+.detail-photo{height:250px;background:#eef2eb;display:grid;place-items:center;font-size:78px;position:relative;overflow:hidden}
+.detail-photo img{width:100%;height:100%;object-fit:contain;background:#f8faf7}
+.detail-body{padding:20px}
+.detail-actions{display:flex;gap:10px;margin-top:14px;align-items:center}
+.detail-actions input{width:76px;padding:10px;border:1px solid #ccd4cc;border-radius:9px;text-align:center;font-weight:700}
+
+.admin{background:#fff;border-radius:15px;width:min(960px,100%);max-height:92vh;overflow:auto;box-shadow:0 12px 36px #0005}
+.admin-head{background:var(--dark);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:2}
+.admin-head h2{font-size:18px;margin:0}
+.admin-body{padding:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:#f6f8f5;border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+.kpi small{color:var(--muted);font-size:12px;display:block}
+.kpi strong{font-size:18px;color:var(--dark)}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}
+.tab{border:1px solid var(--line);background:#f5f6f3;border-radius:8px;padding:8px 12px;font-weight:700}
+.tab.active{background:var(--dark);color:#fff;border-color:var(--dark)}
+.pane{display:none}.pane.active{display:block}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px;margin-bottom:12px}
+.formgrid input,.formgrid select,.formgrid textarea{width:100%;padding:9px 10px;border:1px solid #ccd4cc;border-radius:8px;background:#fff}
+.upload-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;background:#f8faf7;padding:10px;border:1px dashed #bcc7bc;border-radius:9px}
+.preview-thumb{width:54px;height:54px;border-radius:8px;background:#e8ece5;display:grid;place-items:center;overflow:hidden;font-size:24px}
+.preview-thumb img{width:100%;height:100%;object-fit:cover}
+.primary{background:var(--dark);color:#fff;border:0;border-radius:8px;padding:10px 15px;font-weight:750}
+.danger{background:var(--danger);color:#fff;border:0;border-radius:6px;padding:6px 10px;font-weight:650}
+.tablewrap{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);white-space:nowrap}
+.muted{color:var(--muted);font-size:13px}
+.notice{background:#fff8e1;border:1px solid #f0d38b;border-radius:9px;padding:11px;margin:0 0 14px;font-size:13px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:#172b20;color:#fff;padding:10px 18px;border-radius:24px;font-size:14px;font-weight:650;opacity:0;pointer-events:none;transition:.25s;z-index:80;box-shadow:0 6px 20px #0004}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{background:var(--danger)}
+
+@media(max-width:600px){
+  header{padding:10px 14px}.brand{font-size:18px}.actions{width:100%}.actions .pill{flex:1;justify-content:center}
+  .hero{padding:24px 16px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .photo{height:132px}.details{padding:10px}.details h3{font-size:14px}.price{font-size:17px}.add{font-size:13px;padding:9px}
+}
 </style>
 </head>
 <body>
-<div class="topline">🐝 Arıcı Deposu — Arıcılık Malzemeleri ve Ekipmanları</div>
+<div class="topline" id="topAnnouncement">🐝 Arıcı Deposu — Arıcılık Malzemeleri ve Ekipmanları</div>
 <header>
-  <div class="brand">🍯 ARICI DEPOSU</div>
+  <div class="brand" id="brandName">🍯 ARICI DEPOSU</div>
   <div class="search"><input id="search" type="search" placeholder="Malzeme ara: körük, maske, kovan..." aria-label="Ürün ara"></div>
   <div class="actions">
     <a class="pill outline" id="headerInstagram" href="https://instagram.com" target="_blank" rel="noopener">📸 Instagram</a>
@@ -40,140 +137,1069 @@ footer{margin-top:45px;background:var(--dark);color:#e6eee8;text-align:center;pa
     <button class="pill gold" onclick="openCart()">🛒 Sepet (<span id="cartCount">0</span>)</button>
   </div>
 </header>
-<section class="hero"><h1>Arılığınız İçin <span>Doğru Malzemeler</span></h1><p>Arıcılık ekipmanlarını inceleyin, ürünleri sepetinize ekleyin ve sipariş listenizi WhatsApp veya Instagram üzerinden gönderin.</p></section>
+
+<section class="hero">
+  <h1>Arılığınız İçin <span>Doğru Malzemeler</span></h1>
+  <p>Arıcılık ekipmanlarını inceleyin, ürünleri sepetinize ekleyin ve sipariş listenizi WhatsApp veya Instagram üzerinden tek tıkla gönderin.</p>
+</section>
+
 <main>
-  <nav class="categories" id="categories">
-    <button class="cat active" data-cat="Tümü">Tüm Malzemeler</button>
-    <button class="cat" data-cat="Kovan & Çıta">Kovan & Çıta</button>
-    <button class="cat" data-cat="Koruyucu Kıyafet">Koruyucu Kıyafet</button>
-    <button class="cat" data-cat="El Aletleri">El Aletleri & Körük</button>
-    <button class="cat" data-cat="Hasat & Bakım">Hasat & Bakım</button>
-  </nav>
-  <p class="info" id="resultInfo">Ürünler</p>
+  <div class="toolbar">
+    <nav class="categories" id="categories">
+      <button class="cat active" data-cat="Tümü">Tüm Malzemeler</button>
+      <button class="cat" data-cat="Kovan & Çıta">Kovan & Çıta</button>
+      <button class="cat" data-cat="Koruyucu Kıyafet">Koruyucu Kıyafet</button>
+      <button class="cat" data-cat="El Aletleri">El Aletleri & Körük</button>
+      <button class="cat" data-cat="Hasat & Bakım">Hasat & Bakım</button>
+    </nav>
+    <div class="filters">
+      <label class="checkpill"><input type="checkbox" id="onlyInStock"> Sadece stoktakiler</label>
+      <select id="sortSelect" aria-label="Sıralama">
+        <option value="default">Varsayılan Sıralama</option>
+        <option value="price-asc">Fiyat: Artan</option>
+        <option value="price-desc">Fiyat: Azalan</option>
+        <option value="name-asc">İsme Göre (A-Z)</option>
+      </select>
+    </div>
+  </div>
+  <p class="info" id="resultInfo">Ürünler yükleniyor...</p>
   <section class="grid" id="productGrid"></section>
 </main>
-<footer><strong>ARICI DEPOSU</strong><div class="social">
-  <a id="footerInstagram" href="https://instagram.com" target="_blank" rel="noopener">📸 Instagram</a>
-  <a id="footerYoutube" href="https://youtube.com" target="_blank" rel="noopener">▶️ YouTube</a>
-  <a id="footerFacebook" href="https://facebook.com" target="_blank" rel="noopener">📘 Facebook</a>
-  <a id="footerWhatsapp" href="https://wa.me/" target="_blank" rel="noopener">💬 WhatsApp</a>
-</div><small>© <span id="year"></span> Arıcı Deposu</small></footer>
 
+<footer>
+  <strong id="footerBrand">ARICI DEPOSU</strong>
+  <div class="social">
+    <a id="footerInstagram" href="https://instagram.com" target="_blank" rel="noopener">📸 Instagram</a>
+    <a id="footerYoutube" href="https://youtube.com" target="_blank" rel="noopener">▶️ YouTube</a>
+    <a id="footerFacebook" href="https://facebook.com" target="_blank" rel="noopener">📘 Facebook</a>
+    <a id="footerWhatsapp" href="https://wa.me/" target="_blank" rel="noopener">💬 WhatsApp</a>
+  </div>
+  <small>© <span id="year"></span> Arıcı Deposu</small>
+</footer>
+
+<!-- Ürün Detay Penceresi -->
+<div class="modal-overlay" id="detailOverlay" onclick="if(event.target===this)closeDetail()">
+  <article class="modal-box">
+    <div class="detail-photo" id="detailPhoto"></div>
+    <div class="detail-body">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+        <div>
+          <div class="category" id="detailCat"></div>
+          <h2 id="detailName" style="margin:4px 0 8px;font-size:21px"></h2>
+        </div>
+        <button class="close" onclick="closeDetail()" aria-label="Kapat">×</button>
+      </div>
+      <p id="detailDesc" class="muted" style="font-size:14px;line-height:1.6"></p>
+      <div class="price" id="detailPrice" style="font-size:24px;margin-top:12px"></div>
+      <div class="stock" id="detailStock"></div>
+      <div class="detail-actions">
+        <input type="number" id="detailQty" min="1" value="1" aria-label="Adet">
+        <button class="add" id="detailAddBtn" style="flex:1;padding:12px">Sepete Ekle</button>
+      </div>
+    </div>
+  </article>
+</div>
+
+<!-- Sepet Çekmecesi -->
 <div class="overlay" id="cartOverlay" onclick="if(event.target===this)closeCart()">
-  <aside class="drawer"><div class="drawer-head"><h2>🛒 Sipariş Sepetiniz</h2><button class="close" onclick="closeCart()">×</button></div>
-    <div class="cart-list" id="cartList"></div>
-    <div class="cart-foot"><div class="total"><span>Toplam</span><span id="cartTotal">0 TL</span></div>
+  <aside class="drawer">
+    <div class="drawer-head">
+      <h2>🛒 Sipariş Sepetiniz</h2>
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="clear-btn" onclick="clearCart()">Sepeti Temizle</button>
+        <button class="close" onclick="closeCart()" aria-label="Kapat">×</button>
+      </div>
+    </div>
+    <div class="cart-scroll">
+      <div id="cartList"></div>
+      <div class="cust-box" id="customerBox" style="display:none">
+        <h4>Teslimat / İletişim Bilgileri (İsteğe Bağlı)</h4>
+        <input id="cName" placeholder="Adınız Soyadınız">
+        <input id="cPhone" placeholder="Telefon numaranız (05xx...)">
+        <input id="cAddress" placeholder="İl / İlçe / Teslimat adresi">
+        <textarea id="cNote" rows="2" placeholder="Sipariş notunuz..."></textarea>
+      </div>
+      <div id="copyFallback" style="display:none;margin-top:10px">
+        <p class="muted" style="margin:0 0 5px">Otomatik kopyalanamadı. Aşağıdaki metni kopyalayıp gönderebilirsiniz:</p>
+        <textarea id="copyTextarea" rows="5" readonly style="width:100%;padding:8px;border:1px solid #ccc;border-radius:7px;font-size:12px"></textarea>
+      </div>
+    </div>
+    <div class="cart-foot">
+      <div class="sum-line"><span>Ürünler Ara Toplam</span><span id="cartSubtotal">0 TL</span></div>
+      <div class="sum-line" id="shippingRow"><span>Kargo</span><span id="cartShipping">0 TL</span></div>
+      <div class="total"><span>Genel Toplam</span><span id="cartTotal">0 TL</span></div>
       <button class="wide wa" onclick="sendWhatsApp()">WhatsApp ile Sipariş Ver</button>
       <button class="wide ig" onclick="sendInstagram()">Sepeti Kopyala ve Instagram'a Git</button>
-      <p class="muted">Siparişiniz mesaj olarak hazırlanır. Stok ve teslimat bilgisi satıcıyla teyit edilir.</p>
+      <p class="muted" id="shippingInfo" style="margin:6px 0 0;font-size:12px">Siparişiniz mesaj olarak hazırlanır; stok ve teslimat bilgisi teyit edilir.</p>
     </div>
   </aside>
 </div>
 
-<div class="admin-overlay" id="adminOverlay" onclick="if(event.target===this)closeAdmin()">
- <section class="admin"><div class="admin-head"><h2>⚙️ Arıcı Deposu Yönetim Paneli</h2><button class="close" style="color:white" onclick="closeAdmin()">×</button></div>
- <div class="admin-body">
-  <div id="loginArea"><p>Yönetim panelini açmak için yönetici şifresini girin.</p><div class="formgrid"><input type="password" id="adminPassword" placeholder="Şifre"><button class="primary" onclick="loginAdmin()">Giriş Yap</button></div><p class="muted">İlk giriş şifresi: 1234 (Yönetim > Ayarlar bölümünden değiştirilebilir.)</p></div>
-  <div id="adminArea" style="display:none">
-   <div class="notice"><b>Önemli:</b> Bu sürüm ürünleri ve kayıtları bu tarayıcının yerel hafızasında saklar. Bu, gerçek bir sunucu veritabanı değildir; başka cihazlara veya müşterilere otomatik senkronize olmaz. Yönetim şifresi de tek başına güvenli erişim kontrolü sağlamaz.</div>
-   <div class="tabs">
-    <button class="tab active" data-pane="productsPane">Ürün & Stok</button>
-    <button class="tab" data-pane="accountsPane">Gelir-Gider</button>
-    <button class="tab" data-pane="settingsPane">Bağlantılar & Ayarlar</button>
-   </div>
-   <div class="pane active" id="productsPane">
-    <h3>Ürün ekle / düzenle</h3>
-    <div class="formgrid">
-      <input id="pName" placeholder="Ürün adı">
-      <select id="pCategory"><option>Kovan & Çıta</option><option>Koruyucu Kıyafet</option><option>El Aletleri</option><option>Hasat & Bakım</option></select>
-      <input id="pPrice" type="number" min="0" placeholder="Satış fiyatı (TL)">
-      <input id="pStock" type="number" min="0" placeholder="Stok adedi">
-      <input id="pIcon" placeholder="Görsel emojisi (örn. 🐝)" value="🐝">
-      <input id="pImage" placeholder="Ürün fotoğrafı URL (isteğe bağlı)">
-      <input id="pDesc" placeholder="Kısa açıklama">
+<!-- Yönetim Paneli -->
+<div class="modal-overlay" id="adminOverlay" onclick="if(event.target===this)closeAdmin()">
+  <section class="admin">
+    <div class="admin-head">
+      <h2>⚙️ Arıcı Deposu Yönetim Paneli</h2>
+      <button class="close" style="color:#fff" onclick="closeAdmin()" aria-label="Kapat">×</button>
     </div>
-    <button class="primary" onclick="saveProduct()">Ürünü Kaydet</button> <button class="tab" onclick="resetProductForm()">Formu Temizle</button>
-    <div class="tablewrap"><table><thead><tr><th>Ürün</th><th>Kategori</th><th>Fiyat</th><th>Stok</th><th>İşlem</th></tr></thead><tbody id="productRows"></tbody></table></div>
-   </div>
-   <div class="pane" id="accountsPane">
-    <h3>Gelir / gider kaydı</h3><div class="formgrid">
-      <select id="aType"><option value="Gelir">Gelir (+)</option><option value="Gider">Gider (-)</option></select>
-      <input id="aTitle" placeholder="Açıklama">
-      <input id="aAmount" type="number" min="0" placeholder="Tutar (TL)">
-      <input id="aDate" type="date">
-    </div><button class="primary" onclick="addAccount()">Kayıt Ekle</button>
-    <p id="accountSummary" style="font-weight:800;margin-top:14px"></p>
-    <div class="tablewrap"><table><thead><tr><th>Tarih</th><th>Tür</th><th>Açıklama</th><th>Tutar</th><th></th></tr></thead><tbody id="accountRows"></tbody></table></div>
-   </div>
-   <div class="pane" id="settingsPane">
-    <h3>Sosyal medya ve sipariş bağlantıları</h3>
-    <div class="formgrid">
-      <input id="sWhatsApp" placeholder="WhatsApp: 905xxxxxxxxx">
-      <input id="sInstagram" placeholder="Instagram profil bağlantısı">
-      <input id="sYoutube" placeholder="YouTube kanal bağlantısı">
-      <input id="sFacebook" placeholder="Facebook sayfa bağlantısı">
-      <input id="sPassword" placeholder="Yeni yönetim şifresi">
-    </div><button class="primary" onclick="saveSettings()">Ayarları Kaydet</button>
-    <p class="muted" style="margin-top:10px">Bağlantıları buradan değiştirebilirsiniz. Değişiklikler bu tarayıcıda saklanır.</p>
-   </div>
-  </div>
- </div></section>
+    <div class="admin-body">
+      <div id="loginArea">
+        <p>Yönetim panelini açmak için yönetici şifresini girin.</p>
+        <div class="formgrid">
+          <input type="password" id="adminPassword" placeholder="Şifre" onkeydown="if(event.key==='Enter')loginAdmin()">
+          <button class="primary" onclick="loginAdmin()">Giriş Yap</button>
+        </div>
+        <p class="muted">Varsayılan giriş şifresi: <b>1234</b> (Ayarlar sekmesinden değiştirebilirsiniz.)</p>
+      </div>
+
+      <div id="adminArea" style="display:none">
+        <div class="notice">
+          <b>Bilgi:</b> Bu sürüm verileri tarayıcının yerel hafızasında (<code>localStorage</code>) saklar. Başka cihazlara otomatik senkronize olmaz. Verilerinizi kaybetmemek için <b>Yedekleme</b> sekmesinden düzenli yedek alabilirsiniz.
+        </div>
+
+        <div class="kpis">
+          <div class="kpi"><small>Toplam Ürün Çeşidi</small><strong id="kpiProducts">0</strong></div>
+          <div class="kpi"><small>Kritik / Biten Stok (&lt;5)</small><strong id="kpiLowStock">0</strong></div>
+          <div class="kpi"><small>Stok Envanter Değeri</small><strong id="kpiInventory">0 TL</strong></div>
+          <div class="kpi"><small>Kasa Net Bakiye</small><strong id="kpiBalance">0 TL</strong></div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab active" data-pane="productsPane">Ürün & Stok</button>
+          <button class="tab" data-pane="accountsPane">Gelir-Gider</button>
+          <button class="tab" data-pane="settingsPane">Mağaza & Bağlantılar</button>
+          <button class="tab" data-pane="backupPane">Yedekleme</button>
+        </div>
+
+        <div class="pane active" id="productsPane">
+          <h3 id="productFormTitle">Yeni Ürün Ekle</h3>
+          <div class="formgrid">
+            <input id="pName" placeholder="Ürün adı *">
+            <select id="pCategory">
+              <option>Kovan & Çıta</option>
+              <option>Koruyucu Kıyafet</option>
+              <option>El Aletleri</option>
+              <option>Hasat & Bakım</option>
+            </select>
+            <input id="pPrice" type="number" min="0" step="0.01" placeholder="Satış fiyatı (TL) *">
+            <input id="pStock" type="number" min="0" step="1" placeholder="Stok adedi *">
+            <input id="pIcon" placeholder="Emoji (örn. 🐝)" value="🐝">
+            <input id="pImage" placeholder="Fotoğraf URL (isteğe bağlı)" oninput="updateImagePreview()">
+            <input id="pDesc" placeholder="Kısa açıklama" style="grid-column:1/-1">
+          </div>
+          <div class="upload-row">
+            <div class="preview-thumb" id="pImagePreview">🐝</div>
+            <div style="flex:1">
+              <label style="font-size:13px;font-weight:700;display:block;margin-bottom:4px">Cihazdan gerçek fotoğraf seçin (otomatik sıkıştırılır):</label>
+              <input type="file" id="pImageFile" accept="image/*" onchange="handleImageUpload(event)">
+            </div>
+          </div>
+          <button class="primary" id="saveProductBtn" onclick="saveProduct()">Ürünü Kaydet</button>
+          <button class="tab" onclick="resetProductForm()">Formu Temizle</button>
+
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>Ürün</th><th>Kategori</th><th>Fiyat</th><th>Stok</th><th>İşlem</th></tr></thead>
+              <tbody id="productRows"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="pane" id="accountsPane">
+          <h3>Gelir / Gider Kaydı</h3>
+          <div class="formgrid">
+            <select id="aType"><option value="Gelir">Gelir (+)</option><option value="Gider">Gider (-)</option></select>
+            <input id="aTitle" placeholder="Açıklama (örn. Kovan satışı)">
+            <input id="aAmount" type="number" min="0" step="0.01" placeholder="Tutar (TL)">
+            <input id="aDate" type="date">
+          </div>
+          <button class="primary" onclick="addAccount()">Kayıt Ekle</button>
+          <p id="accountSummary" style="font-weight:800;margin-top:14px"></p>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>Tarih</th><th>Tür</th><th>Açıklama</th><th>Tutar</th><th></th></tr></thead>
+              <tbody id="accountRows"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="pane" id="settingsPane">
+          <h3>Mağaza, Kargo ve Sosyal Medya Ayarları</h3>
+          <div class="formgrid">
+            <input id="sStoreName" placeholder="Mağaza Adı (örn. ARICI DEPOSU)">
+            <input id="sAnnouncement" placeholder="Üst duyuru bandı metni">
+            <input id="sWhatsApp" placeholder="WhatsApp: 905xxxxxxxxx">
+            <input id="sInstagram" placeholder="Instagram profil bağlantısı">
+            <input id="sYoutube" placeholder="YouTube kanal bağlantısı">
+            <input id="sFacebook" placeholder="Facebook sayfa bağlantısı">
+            <input id="sShippingCost" type="number" min="0" placeholder="Sabit kargo ücreti (TL, 0 = yok)">
+            <input id="sFreeShipping" type="number" min="0" placeholder="Ücretsiz kargo limiti (TL, 0 = kapalı)">
+            <input id="sPassword" type="password" placeholder="Yeni yönetim şifresi (boşsa değişmez)">
+          </div>
+          <button class="primary" onclick="saveSettings()">Ayarları Kaydet</button>
+        </div>
+
+        <div class="pane" id="backupPane">
+          <h3>Veri Yedekleme ve Geri Yükleme</h3>
+          <p class="muted">Tüm ürünlerinizi, gelir-gider kayıtlarınızı ve ayarlarınızı tek bir <code>.json</code> dosyası olarak indirip başka bir bilgisayara aktarabilirsiniz.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0">
+            <button class="primary" onclick="exportBackup()">⬇️ Yedeği İndir (.json)</button>
+            <label class="tab" style="cursor:pointer;display:inline-flex;align-items:center">
+              ⬆️ Yedekten Yükle (.json)
+              <input type="file" accept=".json,application/json" style="display:none" onchange="importBackup(event)">
+            </label>
+            <button class="danger" onclick="resetDemoData()">🔄 Varsayılan Ürünlere Sıfırla</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 </div>
 
+<div class="toast" id="toast"></div>
+
 <script>
+const svgImg = body => "data:image/svg+xml;utf8," + encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">${body}</svg>`
+);
+
+const productImages = {
+  // 1. Paslanmaz Çelik Körük
+  1: svgImg(`
+    <defs>
+      <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f7f4eb"/><stop offset="100%" stop-color="#eae4d3"/></linearGradient>
+      <linearGradient id="st1" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#b8c0c4"/><stop offset="45%" stop-color="#eef2f4"/><stop offset="100%" stop-color="#8b959b"/></linearGradient>
+    </defs>
+    <rect width="400" height="300" fill="url(#bg1)"/>
+    <ellipse cx="205" cy="248" rx="115" ry="16" fill="#00000014"/>
+    <!-- Duman -->
+    <path d="M290 66 Q306 50 322 56 Q336 40 354 48" fill="none" stroke="#9ea8ad" stroke-width="6" stroke-linecap="round" opacity=".6"/>
+    <path d="M298 78 Q318 68 335 74" fill="none" stroke="#b6c0c4" stroke-width="5" stroke-linecap="round" opacity=".5"/>
+    <!-- Körüklü kısım -->
+    <polygon points="88,125 148,112 148,215 98,225" fill="#7c3a1d" stroke="#53230f" stroke-width="3"/>
+    <polygon points="82,122 96,120 106,228 92,230" fill="#a8562b"/>
+    <polygon points="145,110 156,110 156,218 145,218" fill="#a8562b"/>
+    <path d="M106 142 L145 134 M108 164 L145 157 M110 186 L145 180 M112 208 L145 202" stroke="#4a1e0b" stroke-width="4"/>
+    <!-- Bağlantı borusu -->
+    <rect x="148" y="182" width="30" height="16" rx="4" fill="#6b747a"/>
+    <!-- Gövde -->
+    <rect x="176" y="108" width="96" height="128" rx="10" fill="url(#st1)" stroke="#6d767c" stroke-width="3"/>
+    <!-- Koruma kafesi -->
+    <rect x="168" y="122" width="112" height="96" rx="8" fill="none" stroke="#5b656b" stroke-width="4"/>
+    <line x1="194" y1="122" x2="194" y2="218" stroke="#5b656b" stroke-width="3"/>
+    <line x1="224" y1="122" x2="224" y2="218" stroke="#5b656b" stroke-width="3"/>
+    <line x1="254" y1="122" x2="254" y2="218" stroke="#5b656b" stroke-width="3"/>
+    <!-- Üst konik kapak ve ağız -->
+    <polygon points="176,108 272,108 258,72 288,68 278,86 248,92 192,92" fill="url(#st1)" stroke="#6d767c" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="192" cy="86" r="6" fill="#d97706"/>
+  `),
+
+  // 2. Tam Boy Astronot Arıcı Tulumu
+  2: svgImg(`
+    <defs>
+      <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#edf5ef"/><stop offset="100%" stop-color="#dceadf"/></linearGradient>
+    </defs>
+    <rect width="400" height="300" fill="url(#bg2)"/>
+    <ellipse cx="200" cy="272" rx="86" ry="12" fill="#00000014"/>
+    <!-- Şapka kenarı -->
+    <ellipse cx="200" cy="54" rx="56" ry="14" fill="#ffffff" stroke="#b9c4bd" stroke-width="3"/>
+    <path d="M168 48 Q200 22 232 48" fill="#ffffff" stroke="#b9c4bd" stroke-width="3"/>
+    <!-- Maske tülü -->
+    <polygon points="154,58 246,58 238,104 162,104" fill="#2c3531"/>
+    <path d="M164 66 H236 M166 78 H234 M168 90 H232 M176 58 V104 M192 58 V104 M208 58 V104 M224 58 V104" stroke="#52615a" stroke-width="1.5"/>
+    <!-- Gövde & Kollar -->
+    <path d="M158 104 L112 132 L98 192 L124 198 L142 146 L146 266 L188 266 L200 198 L212 266 L254 266 L258 146 L276 198 L302 192 L288 132 L242 104 Z" fill="#ffffff" stroke="#bcc7c0" stroke-width="3" stroke-linejoin="round"/>
+    <!-- Fermuar & cepler -->
+    <line x1="200" y1="106" x2="200" y2="198" stroke="#9aa79f" stroke-width="3"/>
+    <rect x="160" y="130" width="26" height="28" rx="4" fill="#f2f6f3" stroke="#b9c4bd" stroke-width="2"/>
+    <rect x="214" y="130" width="26" height="28" rx="4" fill="#f2f6f3" stroke="#b9c4bd" stroke-width="2"/>
+    <rect x="150" y="168" width="100" height="8" rx="4" fill="#e2ebe5"/>
+    <!-- Lastik manşetler -->
+    <rect x="98" y="186" width="26" height="8" rx="4" fill="#174331"/>
+    <rect x="276" y="186" width="26" height="8" rx="4" fill="#174331"/>
+    <rect x="146" y="260" width="42" height="8" rx="4" fill="#174331"/>
+    <rect x="212" y="260" width="42" height="8" rx="4" fill="#174331"/>
+  `),
+
+  // 3. Langstroth Çam Arı Kovanı
+  3: svgImg(`
+    <defs>
+      <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f5f7ec"/><stop offset="100%" stop-color="#e3ebd6"/></linearGradient>
+      <linearGradient id="wood3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ebc27d"/><stop offset="100%" stop-color="#cf9b4d"/></linearGradient>
+    </defs>
+    <rect width="400" height="300" fill="url(#bg3)"/>
+    <ellipse cx="200" cy="256" rx="125" ry="15" fill="#00000014"/>
+    <!-- Alt taban ve uçuş tahtası -->
+    <polygon points="104,232 296,232 308,248 92,248" fill="#a87431" stroke="#7d521d" stroke-width="2.5"/>
+    <rect x="116" y="220" width="168" height="14" fill="#8f6024"/>
+    <rect x="156" y="224" width="88" height="8" rx="2" fill="#3a240b"/>
+    <!-- Alt Kuluçkalık -->
+    <rect x="112" y="148" width="176" height="74" rx="2" fill="url(#wood3)" stroke="#9b6c2c" stroke-width="3"/>
+    <rect x="172" y="176" width="56" height="14" rx="3" fill="#ad7a35" stroke="#875a1e" stroke-width="2"/>
+    <line x1="116" y1="164" x2="284" y2="164" stroke="#bf8a3f" stroke-width="1.5" opacity=".6"/>
+    <!-- Üst Ballık -->
+    <rect x="112" y="90" width="176" height="58" rx="2" fill="url(#wood3)" stroke="#9b6c2c" stroke-width="3"/>
+    <rect x="172" y="112" width="56" height="12" rx="3" fill="#ad7a35" stroke="#875a1e" stroke-width="2"/>
+    <!-- Metal Çatı Kapak -->
+    <polygon points="100,90 300,90 294,62 106,62" fill="#bfc8cd" stroke="#78838a" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="100" y="84" width="200" height="8" fill="#9ea8ae"/>
+    <!-- Uçan arılar -->
+    <g transform="translate(66,110)">
+      <ellipse cx="0" cy="0" rx="9" ry="6" fill="#f3ad28" stroke="#222" stroke-width="2"/>
+      <line x1="-2" y1="-5" x2="-2" y2="5" stroke="#222" stroke-width="2.5"/>
+      <line x1="3" y1="-5" x2="3" y2="5" stroke="#222" stroke-width="2.5"/>
+      <ellipse cx="-2" cy="-7" rx="5" ry="3" fill="#fff" opacity=".85"/>
+    </g>
+    <g transform="translate(328,150)">
+      <ellipse cx="0" cy="0" rx="8" ry="5" fill="#f3ad28" stroke="#222" stroke-width="2"/>
+      <line x1="-2" y1="-4" x2="-2" y2="4" stroke="#222" stroke-width="2"/>
+      <ellipse cx="1" cy="-6" rx="4.5" ry="3" fill="#fff" opacity=".85"/>
+    </g>
+  `),
+
+  // 4. Krom El Demiri
+  4: svgImg(`
+    <defs>
+      <linearGradient id="bg4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f1f4f2"/><stop offset="100%" stop-color="#dfe6e2"/></linearGradient>
+      <linearGradient id="ch4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="45%" stop-color="#cfd8dc"/><stop offset="100%" stop-color="#87949c"/></linearGradient>
+    </defs>
+    <rect width="400" height="300" fill="url(#bg4)"/>
+    <ellipse cx="200" cy="235" rx="120" ry="14" fill="#00000012"/>
+    <g transform="rotate(-24 200 150)">
+      <!-- Ana gövde ve kıvrık uç -->
+      <path d="M62 138 L310 132 L336 138 L336 168 L314 168 L314 156 L104 162 L62 156 Z" fill="url(#ch4)" stroke="#5c676e" stroke-width="3" stroke-linejoin="round"/>
+      <!-- Orta tutuş ve çivi sökme deliği -->
+      <rect x="135" y="138" width="120" height="20" rx="4" fill="#174331" opacity=".12"/>
+      <circle cx="195" cy="148" r="6" fill="#e5ece8" stroke="#5c676e" stroke-width="2"/>
+      <path d="M195 142 L208 148 L195 154" fill="none" stroke="#5c676e" stroke-width="2"/>
+      <!-- Keskin kazıyıcı uç çizgisi -->
+      <line x1="76" y1="139" x2="76" y2="155" stroke="#ffffff" stroke-width="2.5"/>
+    </g>
+  `),
+
+  // 5. Deri Arıcı Eldiveni
+  5: svgImg(`
+    <defs>
+      <linearGradient id="bg5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f9f3e7"/><stop offset="100%" stop-color="#ece2ce"/></linearGradient>
+      <linearGradient id="lth5" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e3a04f"/><stop offset="100%" stop-color="#bc7427"/></linearGradient>
+    </defs>
+    <rect width="400" height="300" fill="url(#bg5)"/>
+    <ellipse cx="200" cy="258" rx="115" ry="14" fill="#00000014"/>
+    <!-- Arka Eldiven -->
+    <g transform="translate(46,8) rotate(8 200 150)" opacity=".92">
+      <polygon points="154,148 228,148 238,246 144,246" fill="#f7f5ee" stroke="#c3bcb0" stroke-width="3"/>
+      <rect x="144" y="236" width="94" height="10" rx="4" fill="#174331"/>
+      <path d="M154 148 L142 122 Q132 104 146 100 Q156 100 162 118 L162 74 Q162 60 172 60 Q182 60 182 74 L182 54 Q182 40 192 40 Q202 40 202 54 L202 64 Q202 50 212 50 Q222 50 222 64 L222 86 Q222 74 231 74 Q239 74 238 90 L228 148 Z" fill="url(#lth5)" stroke="#8c5215" stroke-width="3" stroke-linejoin="round"/>
+    </g>
+    <!-- Ön Eldiven -->
+    <g transform="translate(-38,6) rotate(-7 200 150)">
+      <polygon points="154,148 228,148 238,246 144,246" fill="#ffffff" stroke="#c3bcb0" stroke-width="3"/>
+      <rect x="144" y="236" width="94" height="10" rx="4" fill="#174331"/>
+      <path d="M154 148 L140 120 Q130 102 145 98 Q155 98 162 118 L162 74 Q162 60 172 60 Q182 60 182 74 L182 52 Q182 38 192 38 Q202 38 202 52 L202 62 Q202 48 212 48 Q222 48 222 62 L222 84 Q222 72 231 72 Q239 72 238 88 L228 148 Z" fill="url(#lth5)" stroke="#8c5215" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M160 144 Q192 138 222 144" fill="none" stroke="#8c5215" stroke-width="2" stroke-dasharray="5 4"/>
+    </g>
+  `),
+
+  // 6. 3 Çerçeveli Manuel Bal Süzme Makinesi
+  6: svgImg(`
+    <defs>
+      <linearGradient id="bg6" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#eef4f2"/><stop offset="100%" stop-color="#dce6e3"/></linearGradient>
+      <linearGradient id="st6" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#9aa6ad"/><stop offset="38%" stop-color="#f2f6f7"/><stop offset="75%" stop-color="#cfd8dc"/><stop offset="100%" stop-color="#7c888f"/></linearGradient>
+    </defs>
+    <rect width="400" height="300" fill="url(#bg6)"/>
+    <ellipse cx="200" cy="264" rx="95" ry="13" fill="#00000014"/>
+    <!-- Ayaklar -->
+    <line x1="142" y1="204" x2="124" y2="262" stroke="#174331" stroke-width="9" stroke-linecap="round"/>
+    <line x1="258" y1="204" x2="276" y2="262" stroke="#174331" stroke-width="9" stroke-linecap="round"/>
+    <line x1="200" y1="210" x2="200" y2="256" stroke="#123426" stroke-width="8" stroke-linecap="round"/>
+    <!-- Kazan -->
+    <rect x="134" y="84" width="132" height="134" rx="8" fill="url(#st6)" stroke="#69757c" stroke-width="3"/>
+    <ellipse cx="200" cy="84" rx="66" ry="12" fill="#e6edf0" stroke="#69757c" stroke-width="3"/>
+    <!-- Üst köprü ve çevirme kolu -->
+    <rect x="126" y="74" width="148" height="12" rx="4" fill="#174331"/>
+    <rect x="188" y="54" width="24" height="22" rx="4" fill="#5e696f"/>
+    <path d="M212 62 L248 44 L254 52 L272 52" fill="none" stroke="#3c4448" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="266" y="45" width="20" height="14" rx="5" fill="#b42318"/>
+    <!-- Bal musluğu -->
+    <rect x="192" y="192" width="16" height="14" rx="2" fill="#707b82"/>
+    <path d="M196 206 L204 206 L204 218" stroke="#535d63" stroke-width="5"/>
+    <path d="M200 222 Q206 232 200 236 Q194 232 200 222 Z" fill="#f3ad28"/>
+  `),
+
+  // 7. Tel Çekilmiş Hazır Çıta (10 Adet)
+  7: svgImg(`
+    <defs>
+      <linearGradient id="bg7" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fbf5e6"/><stop offset="100%" stop-color="#efe3c8"/></linearGradient>
+    </defs>
+    <rect width="400" height="300" fill="url(#bg7)"/>
+    <ellipse cx="205" cy="248" rx="135" ry="14" fill="#00000014"/>
+    <!-- Arkadaki çıtalar -->
+    <rect x="96" y="72" width="236" height="142" rx="3" fill="#c99a54" stroke="#996b2c" stroke-width="2.5"/>
+    <rect x="108" y="84" width="212" height="118" fill="#efe3c8"/>
+    <rect x="86" y="84" width="236" height="142" rx="3" fill="#d9ab64" stroke="#996b2c" stroke-width="2.5"/>
+    <rect x="98" y="96" width="212" height="118" fill="#f5ebd5"/>
+    <!-- Ön Çıta -->
+    <rect x="52" y="96" width="286" height="16" rx="2" fill="#ebc07a" stroke="#9b6c2c" stroke-width="3"/>
+    <rect x="74" y="112" width="16" height="122" fill="#dfb169" stroke="#9b6c2c" stroke-width="3"/>
+    <rect x="300" y="112" width="16" height="122" fill="#dfb169" stroke="#9b6c2c" stroke-width="3"/>
+    <rect x="74" y="222" width="242" height="14" rx="2" fill="#dfb169" stroke="#9b6c2c" stroke-width="3"/>
+    <!-- Paslanmaz teller -->
+    <line x1="90" y1="134" x2="300" y2="134" stroke="#7d8a91" stroke-width="2"/>
+    <line x1="90" y1="158" x2="300" y2="158" stroke="#7d8a91" stroke-width="2"/>
+    <line x1="90" y1="182" x2="300" y2="182" stroke="#7d8a91" stroke-width="2"/>
+    <line x1="90" y1="206" x2="300" y2="206" stroke="#7d8a91" stroke-width="2"/>
+    <!-- Kuşgözü noktalar -->
+    <circle cx="82" cy="134" r="2.5" fill="#5b656b"/><circle cx="82" cy="158" r="2.5" fill="#5b656b"/>
+    <circle cx="82" cy="182" r="2.5" fill="#5b656b"/><circle cx="82" cy="206" r="2.5" fill="#5b656b"/>
+  `),
+
+  // 8. Sır Alma Tarağı
+  8: svgImg(`
+    <defs>
+      <linearGradient id="bg8" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fdf6e3"/><stop offset="100%" stop-color="#f4e6c2"/></linearGradient>
+    </defs>
+    <rect width="400" height="300" fill="url(#bg8)"/>
+    <!-- Petek köşesi -->
+    <polygon points="240,255 340,210 358,265 258,285" fill="#f3ad28" stroke="#c7830b" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M275 245 L292 238 L302 252 L285 260 Z M305 232 L322 225 L332 239 L315 247 Z" fill="#ffd269" stroke="#c7830b" stroke-width="2"/>
+    <!-- Tarak -->
+    <g transform="rotate(-32 195 145)">
+      <!-- Sap -->
+      <rect x="64" y="132" width="142" height="28" rx="14" fill="#174331" stroke="#0d291d" stroke-width="3"/>
+      <circle cx="86" cy="146" r="6" fill="#f3ad28"/>
+      <!-- Çelik köprü -->
+      <path d="M204 140 L256 140 L264 114 L278 114 L278 178 L264 178 L256 152 L204 152 Z" fill="#cfd8dc" stroke="#647077" stroke-width="3" stroke-linejoin="round"/>
+      <!-- İğneler -->
+      <g stroke="#525d63" stroke-width="3" stroke-linecap="round">
+        <line x1="278" y1="118" x2="318" y2="118"/>
+        <line x1="278" y1="126" x2="318" y2="126"/>
+        <line x1="278" y1="134" x2="318" y2="134"/>
+        <line x1="278" y1="142" x2="318" y2="142"/>
+        <line x1="278" y1="150" x2="318" y2="150"/>
+        <line x1="278" y1="158" x2="318" y2="158"/>
+        <line x1="278" y1="166" x2="318" y2="166"/>
+        <line x1="278" y1="174" x2="318" y2="174"/>
+      </g>
+    </g>
+  `)
+};
+
 const defaultProducts = [
- {id:1,name:"Paslanmaz Çelik Körük (Büyük Boy)",category:"El Aletleri",price:650,stock:15,desc:"Isı korumalı kafesli körük.",icon:"💨",image:""},
- {id:2,name:"Tam Boy Astronot Arıcı Tulumu",category:"Koruyucu Kıyafet",price:950,stock:8,desc:"Arıcılık sırasında koruma sağlayan tulum.",icon:"🥼",image:""},
- {id:3,name:"Langstroth Çam Arı Kovanı",category:"Kovan & Çıta",price:1850,stock:6,desc:"Standart Langstroth ölçülerinde kovan.",icon:"📦",image:""},
- {id:4,name:"Krom El Demiri",category:"El Aletleri",price:180,stock:20,desc:"Çerçeve kaldırmak için el demiri.",icon:"🛠️",image:""},
- {id:5,name:"Deri Arıcı Eldiveni",category:"Koruyucu Kıyafet",price:320,stock:12,desc:"Uzun kolluklu arıcı eldiveni.",icon:"🧤",image:""},
- {id:6,name:"3 Çerçeveli Manuel Bal Süzme Makinesi",category:"Hasat & Bakım",price:4500,stock:3,desc:"Manuel bal süzme makinesi.",icon:"🍯",image:""},
- {id:7,name:"Tel Çekilmiş Hazır Çıta (10 Adet)",category:"Kovan & Çıta",price:350,stock:30,desc:"Kovana takılmaya hazır çıta.",icon:"🪵",image:""},
- {id:8,name:"Sır Alma Tarağı",category:"Hasat & Bakım",price:140,stock:18,desc:"Paslanmaz iğneli sır alma tarağı.",icon:"🍴",image:""}
+  {id:1,name:"Paslanmaz Çelik Körük (Büyük Boy)",category:"El Aletleri",price:650,stock:15,desc:"Isı korumalı kafesli, kalın körük derili büyük boy arıcı körüğü.",icon:"💨",image:productImages[1]},
+  {id:2,name:"Tam Boy Astronot Arıcı Tulumu",category:"Koruyucu Kıyafet",price:950,stock:8,desc:"Nefes alabilen pamuklu kumaştan, çıkarılabilir maskeli tam boy arıcı tulumu.",icon:"🥼",image:productImages[2]},
+  {id:3,name:"Langstroth Çam Arı Kovanı",category:"Kovan & Çıta",price:1850,stock:6,desc:"Fırınlanmış birinci sınıf çam keresteden standart Langstroth ölçülerinde kovan.",icon:"📦",image:productImages[3]},
+  {id:4,name:"Krom El Demiri",category:"El Aletleri",price:180,stock:20,desc:"Çerçeve kaldırmak ve propolis temizlemek için paslanmaz krom el demiri.",icon:"🛠️",image:productImages[4]},
+  {id:5,name:"Deri Arıcı Eldiveni",category:"Koruyucu Kıyafet",price:320,stock:12,desc:"Yumuşak keçi derisi avuç içi ve havalandırmalı uzun kolluk.",icon:"🧤",image:productImages[5]},
+  {id:6,name:"3 Çerçeveli Manuel Bal Süzme Makinesi",category:"Hasat & Bakım",price:4500,stock:3,desc:"304 kalite paslanmaz çelik kazanlı, dayanıklı manuel bal süzme makinesi.",icon:"🍯",image:productImages[6]},
+  {id:7,name:"Tel Çekilmiş Hazır Çıta (10 Adet)",category:"Kovan & Çıta",price:350,stock:30,desc:"Paslanmaz teli gergin çekilmiş, temel petek takılmaya hazır çıta seti.",icon:"🪵",image:productImages[7]},
+  {id:8,name:"Sır Alma Tarağı",category:"Hasat & Bakım",price:140,stock:18,desc:"Sert plastik saplı, paslanmaz çelik iğneli sır alma tarağı.",icon:"🍴",image:productImages[8]}
 ];
-const read=(key,fallback)=>{try{const v=localStorage.getItem(key);return v?JSON.parse(v):fallback}catch{return fallback}};
-let products=read("ad_products",defaultProducts), cart=read("ad_cart",[]), accounts=read("ad_accounts",[]);
-let settings=read("ad_settings",{whatsapp:"",instagram:"https://instagram.com",youtube:"https://youtube.com",facebook:"https://facebook.com",password:"1234"});
-let activeCategory="Tümü",editingId=null;
-const money=n=>Number(n||0).toLocaleString("tr-TR")+" TL";
-const saveAll=()=>{localStorage.setItem("ad_products",JSON.stringify(products));localStorage.setItem("ad_cart",JSON.stringify(cart));localStorage.setItem("ad_accounts",JSON.stringify(accounts));localStorage.setItem("ad_settings",JSON.stringify(settings));};
-function safeText(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function renderProducts(){
- const q=document.getElementById("search").value.trim().toLocaleLowerCase("tr-TR");
- const list=products.filter(p=>(activeCategory==="Tümü"||p.category===activeCategory)&&(`${p.name} ${p.desc} ${p.category}`).toLocaleLowerCase("tr-TR").includes(q));
- document.getElementById("resultInfo").textContent=`${list.length} ürün gösteriliyor`;
- document.getElementById("productGrid").innerHTML=list.length?list.map(p=>`<article class="card"><div class="photo">${p.image?`<img src="${safeText(p.image)}" alt="${safeText(p.name)}" onerror="this.remove()">`:safeText(p.icon||"🐝")}</div><div class="details"><div class="category">${safeText(p.category)}</div><h3>${safeText(p.name)}</h3><p>${safeText(p.desc)}</p><div class="price">${money(p.price)}</div><div class="stock">${p.stock>0?`Stokta: ${p.stock} adet`:"Stokta yok"}</div><button class="add" onclick="addToCart(${p.id})" ${p.stock<=0?"disabled":""}>Sepete Ekle</button></div></article>`).join(""):'<p>Aradığınız kriterde ürün bulunamadı.</p>';
+
+const defaultSettings = {
+  storeName: "ARICI DEPOSU",
+  announcement: "🐝 Arıcı Deposu — Arıcılık Malzemeleri ve Ekipmanları",
+  whatsapp: "",
+  instagram: "https://instagram.com",
+  youtube: "https://youtube.com",
+  facebook: "https://facebook.com",
+  shippingCost: 0,
+  freeShipping: 0,
+  password: "1234"
+};
+
+const read = (key, fallback) => {
+  try {
+    const v = localStorage.getItem(key);
+    return v ? JSON.parse(v) : fallback;
+  } catch {
+    return fallback;
+  }
+};
+
+let products = read("ad_products", JSON.parse(JSON.stringify(defaultProducts)));
+// Önceki sürümden kalan boş görselli varsayılan ürünlere otomatik görsel ekle
+products = products.map(p => (!p.image && productImages[p.id]) ? { ...p, image: productImages[p.id] } : p);
+
+let cart = read("ad_cart", []).map(i => ({ id: i.id, qty: Number(i.qty) || 1 }));
+let accounts = read("ad_accounts", []);
+let settings = Object.assign({}, defaultSettings, read("ad_settings", {}));
+let activeCategory = "Tümü";
+let editingId = null;
+let toastTimer = null;
+
+const money = n => Number(n || 0).toLocaleString("tr-TR") + " TL";
+
+function safeText(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
 }
-function renderCart(){
- const count=cart.reduce((s,i)=>s+i.qty,0),total=cart.reduce((s,i)=>s+i.price*i.qty,0);
- document.getElementById("cartCount").textContent=count;document.getElementById("cartTotal").textContent=money(total);
- document.getElementById("cartList").innerHTML=cart.length?cart.map(i=>`<div class="cart-row"><div><b>${safeText(i.name)}</b><div class="muted">${money(i.price)} × ${i.qty}</div></div><div class="qty"><button onclick="changeQty(${i.id},-1)">−</button><b>${i.qty}</b><button onclick="changeQty(${i.id},1)">+</button></div></div>`).join(""):'<p class="muted">Sepetiniz şu an boş.</p>';
- saveAll();
+
+function safeImageUrl(url) {
+  const u = String(url || "").trim();
+  if (!u) return "";
+  if (/^(https?:\/\/|data:image\/(png|jpeg|jpg|webp|gif);base64,|data:image\/svg\+xml(;utf8|,|;base64,))/i.test(u)) {
+    if (/svg\+xml/i.test(u) && /(%3C|<)\s*script/i.test(u)) return "";
+    return u;
+  }
+  return "";
 }
-function addToCart(id){const p=products.find(x=>x.id===id);if(!p||p.stock<=0)return;const item=cart.find(x=>x.id===id);if(item){if(item.qty>=p.stock){alert("Stok adedini aştınız.");return;}item.qty++;}else cart.push({...p,qty:1});renderCart();}
-function changeQty(id,d){const item=cart.find(x=>x.id===id),p=products.find(x=>x.id===id);if(!item)return;item.qty+=d;if(item.qty<=0)cart=cart.filter(x=>x.id!==id);else if(p&&item.qty>p.stock){item.qty=p.stock;alert("Stok adedini aştınız.");}renderCart();}
-function openCart(){document.getElementById("cartOverlay").classList.add("open");renderCart()}function closeCart(){document.getElementById("cartOverlay").classList.remove("open")}
-function orderText(){let t="Merhaba Arıcı Deposu, aşağıdaki ürünler için sipariş bilgisi almak istiyorum:\n\n";cart.forEach(i=>t+=`• ${i.name} — ${i.qty} adet — ${money(i.price*i.qty)}\n`);t+=`\nÜrünler toplamı: ${money(cart.reduce((s,i)=>s+i.price*i.qty,0))}\n\nStok ve teslimat bilgisini teyit edebilir misiniz?`;return t;}
-function sendWhatsApp(){if(!cart.length){alert("Sepetiniz boş.");return;}if(!settings.whatsapp){alert("Önce Yönetim > Bağlantılar bölümüne WhatsApp numaranızı girin.");return;}window.open(`https://wa.me/${settings.whatsapp.replace(/\D/g,"")}?text=${encodeURIComponent(orderText())}`,"_blank","noopener");}
-async function sendInstagram(){if(!cart.length){alert("Sepetiniz boş.");return;}try{await navigator.clipboard.writeText(orderText());}catch(e){alert("Metin otomatik kopyalanamadı. WhatsApp seçeneğini kullanabilir veya sipariş metnini elle kopyalayabilirsiniz.");return;}window.open(settings.instagram||"https://instagram.com","_blank","noopener");alert("Sipariş listesi kopyalandı. Instagram mesajına yapıştırabilirsiniz.");}
-function openAdmin(){document.getElementById("adminOverlay").classList.add("open");document.getElementById("loginArea").style.display="block";document.getElementById("adminArea").style.display="none";document.getElementById("adminPassword").value="";}
-function closeAdmin(){document.getElementById("adminOverlay").classList.remove("open")}
-function loginAdmin(){if(document.getElementById("adminPassword").value!==settings.password){alert("Şifre yanlış.");return;}document.getElementById("loginArea").style.display="none";document.getElementById("adminArea").style.display="block";renderAdmin();}
-function renderAdmin(){document.getElementById("productRows").innerHTML=products.map(p=>`<tr><td>${safeText(p.name)}</td><td>${safeText(p.category)}</td><td>${money(p.price)}</td><td>${p.stock}</td><td><button class="tab" onclick="editProduct(${p.id})">Düzenle</button> <button class="danger" onclick="deleteProduct(${p.id})">Sil</button></td></tr>`).join("");document.getElementById("accountRows").innerHTML=accounts.map((a,i)=>`<tr><td>${safeText(a.date)}</td><td>${safeText(a.type)}</td><td>${safeText(a.title)}</td><td>${money(a.amount)}</td><td><button class="danger" onclick="deleteAccount(${i})">Sil</button></td></tr>`).join("");const income=accounts.filter(a=>a.type==="Gelir").reduce((s,a)=>s+a.amount,0),expense=accounts.filter(a=>a.type==="Gider").reduce((s,a)=>s+a.amount,0);document.getElementById("accountSummary").textContent=`Toplam gelir: ${money(income)} | Toplam gider: ${money(expense)} | Bakiye: ${money(income-expense)}`;document.getElementById("sWhatsApp").value=settings.whatsapp;document.getElementById("sInstagram").value=settings.instagram;document.getElementById("sYoutube").value=settings.youtube;document.getElementById("sFacebook").value=settings.facebook;}
-function resetProductForm(){editingId=null;["pName","pPrice","pStock","pImage","pDesc"].forEach(id=>document.getElementById(id).value="");document.getElementById("pIcon").value="🐝";document.getElementById("pCategory").selectedIndex=0;}
-function saveProduct(){const name=document.getElementById("pName").value.trim(),price=Number(document.getElementById("pPrice").value),stock=Number(document.getElementById("pStock").value);if(!name||price<0||!Number.isFinite(price)||stock<0||!Number.isFinite(stock)){alert("Ürün adı, geçerli fiyat ve stok girin.");return;}const item={id:editingId??Date.now(),name,category:document.getElementById("pCategory").value,price,stock,icon:document.getElementById("pIcon").value.trim()||"🐝",image:document.getElementById("pImage").value.trim(),desc:document.getElementById("pDesc").value.trim()};if(editingId){products=products.map(p=>p.id===editingId?item:p);}else products.push(item);resetProductForm();saveAll();renderProducts();renderAdmin();}
-function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;editingId=id;document.getElementById("pName").value=p.name;document.getElementById("pCategory").value=p.category;document.getElementById("pPrice").value=p.price;document.getElementById("pStock").value=p.stock;document.getElementById("pIcon").value=p.icon;document.getElementById("pImage").value=p.image;document.getElementById("pDesc").value=p.desc;document.getElementById("pName").focus();}
-function deleteProduct(id){if(!confirm("Bu ürünü silmek istiyor musunuz?"))return;products=products.filter(p=>p.id!==id);cart=cart.filter(p=>p.id!==id);saveAll();renderProducts();renderCart();renderAdmin();}
-function addAccount(){const type=document.getElementById("aType").value,title=document.getElementById("aTitle").value.trim(),amount=Number(document.getElementById("aAmount").value),date=document.getElementById("aDate").value||new Date().toISOString().slice(0,10);if(!title||!(amount>0)){alert("Açıklama ve sıfırdan büyük tutar girin.");return;}accounts.push({type,title,amount,date});document.getElementById("aTitle").value="";document.getElementById("aAmount").value="";saveAll();renderAdmin();}
-function deleteAccount(i){accounts.splice(i,1);saveAll();renderAdmin();}
-function saveSettings(){settings.whatsapp=document.getElementById("sWhatsApp").value.trim();settings.instagram=document.getElementById("sInstagram").value.trim()||"https://instagram.com";settings.youtube=document.getElementById("sYoutube").value.trim()||"https://youtube.com";settings.facebook=document.getElementById("sFacebook").value.trim()||"https://facebook.com";const pw=document.getElementById("sPassword").value.trim();if(pw)settings.password=pw;document.getElementById("sPassword").value="";saveAll();applyLinks();alert("Ayarlar bu tarayıcıya kaydedildi.");}
-function applyLinks(){document.getElementById("headerInstagram").href=settings.instagram;document.getElementById("footerInstagram").href=settings.instagram;document.getElementById("footerYoutube").href=settings.youtube;document.getElementById("footerFacebook").href=settings.facebook;document.getElementById("footerWhatsapp").href=settings.whatsapp?`https://wa.me/${settings.whatsapp.replace(/\D/g,"")}`:"https://wa.me/";}
-document.getElementById("search").addEventListener("input",renderProducts);
-document.getElementById("categories").addEventListener("click",e=>{const b=e.target.closest("button[data-cat]");if(!b)return;activeCategory=b.dataset.cat;document.querySelectorAll(".cat").forEach(x=>x.classList.toggle("active",x===b));renderProducts();});
-document.querySelectorAll(".tab[data-pane]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab[data-pane]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".pane").forEach(x=>x.classList.toggle("active",x.id===b.dataset.pane));}));
-document.getElementById("year").textContent=new Date().getFullYear();
-document.getElementById("aDate").value=new Date().toISOString().slice(0,10);
-applyLinks();renderProducts();renderCart();
+
+function safeLinkUrl(url, fallback) {
+  const u = String(url || "").trim();
+  if (!u) return fallback;
+  if (/^https?:\/\//i.test(u)) return u;
+  if (/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/.test(u)) return "https://" + u;
+  return fallback;
+}
+
+function showToast(msg, type = "ok") {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.className = "toast show" + (type === "err" ? " err" : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+function saveAll() {
+  try {
+    localStorage.setItem("ad_products", JSON.stringify(products));
+    localStorage.setItem("ad_cart", JSON.stringify(cart));
+    localStorage.setItem("ad_accounts", JSON.stringify(accounts));
+    localStorage.setItem("ad_settings", JSON.stringify(settings));
+    return true;
+  } catch {
+    showToast("Tarayıcı depolama alanı dolu! Büyük görselleri küçültün veya yedek alın.", "err");
+    return false;
+  }
+}
+
+function getResolvedCart() {
+  const resolved = [];
+  for (const c of cart) {
+    const p = products.find(x => x.id === c.id);
+    if (!p || p.stock <= 0) continue;
+    const qty = Math.min(c.qty, p.stock);
+    resolved.push({ ...p, qty });
+  }
+  return resolved;
+}
+
+function photoMarkup(p) {
+  const img = safeImageUrl(p.image);
+  const icon = safeText(p.icon || "🐝");
+  if (!img) return `<span class="emoji-fb">${icon}</span>`;
+  return `<img src="${safeText(img)}" alt="${safeText(p.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><span class="emoji-fb" style="display:none">${icon}</span>`;
+}
+
+function renderProducts() {
+  const q = document.getElementById("search").value.trim().toLocaleLowerCase("tr-TR");
+  const sort = document.getElementById("sortSelect").value;
+  const onlyInStock = document.getElementById("onlyInStock").checked;
+
+  let list = products.filter(p => {
+    const catOk = activeCategory === "Tümü" || p.category === activeCategory;
+    const stockOk = !onlyInStock || p.stock > 0;
+    const textOk = `${p.name} ${p.desc} ${p.category}`.toLocaleLowerCase("tr-TR").includes(q);
+    return catOk && stockOk && textOk;
+  });
+
+  if (sort === "price-asc") list.sort((a, b) => a.price - b.price);
+  else if (sort === "price-desc") list.sort((a, b) => b.price - a.price);
+  else if (sort === "name-asc") list.sort((a, b) => a.name.localeCompare(b.name, "tr-TR"));
+
+  document.getElementById("resultInfo").textContent = `${list.length} ürün gösteriliyor`;
+  document.getElementById("productGrid").innerHTML = list.length ? list.map(p => {
+    const badge = p.stock <= 0
+      ? `<span class="badge-stock badge-out">Tükendi</span>`
+      : (p.stock < 5 ? `<span class="badge-stock badge-low">Son ${p.stock} adet</span>` : "");
+    return `
+      <article class="card">
+        <div class="photo" onclick="openDetail(${p.id})">${badge}${photoMarkup(p)}</div>
+        <div class="details">
+          <div class="category">${safeText(p.category)}</div>
+          <h3 onclick="openDetail(${p.id})">${safeText(p.name)}</h3>
+          <p>${safeText(p.desc)}</p>
+          <div class="price">${money(p.price)}</div>
+          <div class="stock">${p.stock > 0 ? `Stokta: ${p.stock} adet` : "Stokta yok"}</div>
+          <button class="add" onclick="addToCart(${p.id},1)" ${p.stock <= 0 ? "disabled" : ""}>
+            ${p.stock > 0 ? "Sepete Ekle" : "Stokta Yok"}
+          </button>
+        </div>
+      </article>`;
+  }).join("") : '<p class="muted">Aradığınız kriterlere uygun ürün bulunamadı.</p>';
+}
+
+function renderCart() {
+  const items = getResolvedCart();
+  cart = items.map(i => ({ id: i.id, qty: i.qty }));
+
+  const count = items.reduce((s, i) => s + i.qty, 0);
+  const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
+  const shipBase = Number(settings.shippingCost || 0);
+  const freeLimit = Number(settings.freeShipping || 0);
+  const shipping = items.length === 0 ? 0 : (freeLimit > 0 && subtotal >= freeLimit ? 0 : shipBase);
+  const total = subtotal + shipping;
+
+  document.getElementById("cartCount").textContent = count;
+  document.getElementById("cartSubtotal").textContent = money(subtotal);
+  document.getElementById("shippingRow").style.display = (shipBase > 0 || freeLimit > 0) ? "flex" : "none";
+  document.getElementById("cartShipping").textContent = shipping === 0 && shipBase > 0 ? "Ücretsiz" : money(shipping);
+  document.getElementById("cartTotal").textContent = money(total);
+  document.getElementById("customerBox").style.display = items.length ? "block" : "none";
+
+  if (freeLimit > 0 && subtotal > 0 && subtotal < freeLimit) {
+    document.getElementById("shippingInfo").textContent = `${money(freeLimit - subtotal)} daha ekleyin, ücretsiz kargodan yararlanın!`;
+  } else {
+    document.getElementById("shippingInfo").textContent = "Siparişiniz mesaj olarak hazırlanır; stok ve teslimat bilgisi teyit edilir.";
+  }
+
+  document.getElementById("cartList").innerHTML = items.length ? items.map(i => `
+    <div class="cart-row">
+      <div>
+        <b>${safeText(i.name)}</b>
+        <div class="muted">${money(i.price)} × ${i.qty} = <b>${money(i.price * i.qty)}</b></div>
+      </div>
+      <div class="qty">
+        <button onclick="changeQty(${i.id},-1)" aria-label="Azalt">−</button>
+        <b>${i.qty}</b>
+        <button onclick="changeQty(${i.id},1)" aria-label="Artır">+</button>
+      </div>
+    </div>`).join("") : '<p class="muted">Sepetiniz şu an boş.</p>';
+
+  saveAll();
+}
+
+function addToCart(id, amount = 1) {
+  const p = products.find(x => x.id === id);
+  if (!p || p.stock <= 0) return;
+  const qtyToAdd = Math.max(1, Math.floor(Number(amount) || 1));
+  const item = cart.find(x => x.id === id);
+  const currentQty = item ? item.qty : 0;
+  if (currentQty + qtyToAdd > p.stock) {
+    showToast(`Stok sınırına ulaşıldı (En fazla ${p.stock} adet).`, "err");
+    return;
+  }
+  if (item) item.qty += qtyToAdd;
+  else cart.push({ id, qty: qtyToAdd });
+  renderCart();
+  showToast(`"${p.name}" sepete eklendi.`);
+}
+
+function changeQty(id, delta) {
+  const item = cart.find(x => x.id === id);
+  const p = products.find(x => x.id === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) cart = cart.filter(x => x.id !== id);
+  else if (p && item.qty > p.stock) {
+    item.qty = p.stock;
+    showToast(`En fazla ${p.stock} adet ekleyebilirsiniz.`, "err");
+  }
+  renderCart();
+}
+
+function clearCart() {
+  if (!cart.length) return;
+  cart = [];
+  document.getElementById("copyFallback").style.display = "none";
+  renderCart();
+  showToast("Sepet temizlendi.");
+}
+
+function openDetail(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById("detailPhoto").innerHTML = photoMarkup(p);
+  document.getElementById("detailCat").textContent = p.category;
+  document.getElementById("detailName").textContent = p.name;
+  document.getElementById("detailDesc").textContent = p.desc || "Açıklama girilmemiş.";
+  document.getElementById("detailPrice").textContent = money(p.price);
+  document.getElementById("detailStock").textContent = p.stock > 0 ? `Stokta: ${p.stock} adet` : "Stokta yok";
+  const qtyEl = document.getElementById("detailQty");
+  qtyEl.value = 1;
+  qtyEl.max = Math.max(1, p.stock);
+  qtyEl.disabled = p.stock <= 0;
+  const btn = document.getElementById("detailAddBtn");
+  btn.disabled = p.stock <= 0;
+  btn.textContent = p.stock > 0 ? "Sepete Ekle" : "Stokta Yok";
+  btn.onclick = () => {
+    addToCart(p.id, qtyEl.value);
+    closeDetail();
+  };
+  document.getElementById("detailOverlay").classList.add("open");
+}
+
+function closeDetail() { document.getElementById("detailOverlay").classList.remove("open"); }
+function openCart() { document.getElementById("copyFallback").style.display = "none"; document.getElementById("cartOverlay").classList.add("open"); renderCart(); }
+function closeCart() { document.getElementById("cartOverlay").classList.remove("open"); }
+
+function orderText() {
+  const items = getResolvedCart();
+  const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
+  const shipBase = Number(settings.shippingCost || 0);
+  const freeLimit = Number(settings.freeShipping || 0);
+  const shipping = (freeLimit > 0 && subtotal >= freeLimit) ? 0 : shipBase;
+  const total = subtotal + shipping;
+
+  let t = `Merhaba ${settings.storeName}, aşağıdaki ürünler için sipariş vermek istiyorum:\n\n`;
+  items.forEach(i => { t += `• ${i.name} — ${i.qty} adet — ${money(i.price * i.qty)}\n`; });
+  t += `\nAra Toplam: ${money(subtotal)}`;
+  if (shipBase > 0 || freeLimit > 0) t += `\nKargo: ${shipping === 0 ? "Ücretsiz" : money(shipping)}`;
+  t += `\nGenel Toplam: ${money(total)}`;
+
+  const cname = document.getElementById("cName").value.trim();
+  const cphone = document.getElementById("cPhone").value.trim();
+  const caddr = document.getElementById("cAddress").value.trim();
+  const cnote = document.getElementById("cNote").value.trim();
+  if (cname || cphone || caddr || cnote) {
+    t += "\n\n--- Müşteri Bilgileri ---";
+    if (cname) t += `\nAd Soyad: ${cname}`;
+    if (cphone) t += `\nTelefon: ${cphone}`;
+    if (caddr) t += `\nAdres: ${caddr}`;
+    if (cnote) t += `\nNot: ${cnote}`;
+  }
+  t += "\n\nStok ve teslimat bilgisini teyit edebilir misiniz?";
+  return t;
+}
+
+function sendWhatsApp() {
+  if (!getResolvedCart().length) { showToast("Sepetiniz boş.", "err"); return; }
+  const digits = String(settings.whatsapp || "").replace(/\D/g, "");
+  if (!digits) { showToast("Önce Yönetim > Mağaza & Bağlantılar bölümünden WhatsApp numarası ekleyin.", "err"); return; }
+  window.open(`https://wa.me/${digits}?text=${encodeURIComponent(orderText())}`, "_blank", "noopener");
+}
+
+async function sendInstagram() {
+  if (!getResolvedCart().length) { showToast("Sepetiniz boş.", "err"); return; }
+  const txt = orderText();
+  try {
+    await navigator.clipboard.writeText(txt);
+    showToast("Sipariş listesi kopyalandı! Instagram'a yapıştırabilirsiniz.");
+    window.open(safeLinkUrl(settings.instagram, "https://instagram.com"), "_blank", "noopener");
+  } catch {
+    document.getElementById("copyTextarea").value = txt;
+    document.getElementById("copyFallback").style.display = "block";
+    showToast("Aşağıdaki kutudan metni manuel kopyalayabilirsiniz.", "err");
+  }
+}
+
+/* Yönetim Paneli */
+function openAdmin() {
+  document.getElementById("adminOverlay").classList.add("open");
+  document.getElementById("loginArea").style.display = "block";
+  document.getElementById("adminArea").style.display = "none";
+  document.getElementById("adminPassword").value = "";
+  setTimeout(() => document.getElementById("adminPassword").focus(), 50);
+}
+function closeAdmin() { document.getElementById("adminOverlay").classList.remove("open"); }
+
+function loginAdmin() {
+  if (document.getElementById("adminPassword").value !== settings.password) {
+    showToast("Şifre yanlış.", "err");
+    return;
+  }
+  document.getElementById("loginArea").style.display = "none";
+  document.getElementById("adminArea").style.display = "block";
+  renderAdmin();
+}
+
+function renderAdmin() {
+  const lowCount = products.filter(p => p.stock < 5).length;
+  const invValue = products.reduce((s, p) => s + (p.price * p.stock), 0);
+  const income = accounts.filter(a => a.type === "Gelir").reduce((s, a) => s + a.amount, 0);
+  const expense = accounts.filter(a => a.type === "Gider").reduce((s, a) => s + a.amount, 0);
+
+  document.getElementById("kpiProducts").textContent = products.length;
+  document.getElementById("kpiLowStock").textContent = lowCount;
+  document.getElementById("kpiInventory").textContent = money(invValue);
+  document.getElementById("kpiBalance").textContent = money(income - expense);
+
+  document.getElementById("productRows").innerHTML = products.map(p => `
+    <tr>
+      <td>${safeText(p.icon || "🐝")} ${safeText(p.name)}</td>
+      <td>${safeText(p.category)}</td>
+      <td>${money(p.price)}</td>
+      <td style="color:${p.stock < 5 ? 'var(--danger)' : 'inherit'};font-weight:${p.stock < 5 ? '800' : '400'}">${p.stock}</td>
+      <td>
+        <button class="tab" onclick="editProduct(${p.id})">Düzenle</button>
+        <button class="danger" onclick="deleteProduct(${p.id})">Sil</button>
+      </td>
+    </tr>`).join("");
+
+  document.getElementById("accountRows").innerHTML = accounts.map((a, i) => `
+    <tr>
+      <td>${safeText(a.date)}</td>
+      <td style="color:${a.type === 'Gelir' ? 'var(--ok)' : 'var(--danger)'};font-weight:700">${safeText(a.type)}</td>
+      <td>${safeText(a.title)}</td>
+      <td>${money(a.amount)}</td>
+      <td><button class="danger" onclick="deleteAccount(${i})">Sil</button></td>
+    </tr>`).join("");
+
+  document.getElementById("accountSummary").textContent =
+    `Toplam gelir: ${money(income)} | Toplam gider: ${money(expense)} | Net bakiye: ${money(income - expense)}`;
+
+  document.getElementById("sStoreName").value = settings.storeName;
+  document.getElementById("sAnnouncement").value = settings.announcement;
+  document.getElementById("sWhatsApp").value = settings.whatsapp;
+  document.getElementById("sInstagram").value = settings.instagram;
+  document.getElementById("sYoutube").value = settings.youtube;
+  document.getElementById("sFacebook").value = settings.facebook;
+  document.getElementById("sShippingCost").value = settings.shippingCost;
+  document.getElementById("sFreeShipping").value = settings.freeShipping;
+}
+
+function updateImagePreview() {
+  const url = safeImageUrl(document.getElementById("pImage").value);
+  const icon = safeText(document.getElementById("pIcon").value.trim() || "🐝");
+  document.getElementById("pImagePreview").innerHTML = url
+    ? `<img src="${safeText(url)}" alt="Önizleme" onerror="this.remove()">`
+    : icon;
+}
+
+function handleImageUpload(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  if (!file.type.startsWith("image/")) {
+    showToast("Lütfen geçerli bir resim dosyası seçin.", "err");
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const maxW = 500;
+      const scale = Math.min(1, maxW / img.width);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      document.getElementById("pImage").value = canvas.toDataURL("image/jpeg", 0.78);
+      updateImagePreview();
+      showToast("Fotoğraf sıkıştırılıp forma eklendi.");
+    };
+    img.onerror = () => showToast("Fotoğraf okunamadı.", "err");
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function resetProductForm() {
+  editingId = null;
+  ["pName", "pPrice", "pStock", "pImage", "pDesc", "pImageFile"].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+  document.getElementById("pIcon").value = "🐝";
+  document.getElementById("pCategory").selectedIndex = 0;
+  document.getElementById("productFormTitle").textContent = "Yeni Ürün Ekle";
+  document.getElementById("saveProductBtn").textContent = "Ürünü Kaydet";
+  updateImagePreview();
+}
+
+function saveProduct() {
+  const name = document.getElementById("pName").value.trim();
+  const priceStr = document.getElementById("pPrice").value.trim();
+  const stockStr = document.getElementById("pStock").value.trim();
+  const price = Number(priceStr);
+  const stock = Number(stockStr);
+
+  if (!name || priceStr === "" || stockStr === "" || !Number.isFinite(price) || price < 0 || !Number.isFinite(stock) || stock < 0) {
+    showToast("Lütfen ürün adı, geçerli fiyat ve stok adedi girin.", "err");
+    return;
+  }
+
+  const rawImage = document.getElementById("pImage").value.trim();
+  const validImage = safeImageUrl(rawImage);
+  if (rawImage && !validImage) {
+    showToast("Görsel adresi https:// veya geçerli bir resim olmalıdır.", "err");
+    return;
+  }
+
+  const item = {
+    id: editingId ?? Date.now(),
+    name,
+    category: document.getElementById("pCategory").value,
+    price,
+    stock: Math.floor(stock),
+    icon: document.getElementById("pIcon").value.trim() || "🐝",
+    image: validImage,
+    desc: document.getElementById("pDesc").value.trim()
+  };
+
+  if (editingId) products = products.map(p => p.id === editingId ? item : p);
+  else products.push(item);
+
+  if (saveAll()) {
+    showToast(editingId ? "Ürün güncellendi." : "Yeni ürün eklendi.");
+    resetProductForm();
+    renderProducts();
+    renderCart();
+    renderAdmin();
+  }
+}
+
+function editProduct(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  editingId = id;
+  document.getElementById("pName").value = p.name;
+  document.getElementById("pCategory").value = p.category;
+  document.getElementById("pPrice").value = p.price;
+  document.getElementById("pStock").value = p.stock;
+  document.getElementById("pIcon").value = p.icon || "🐝";
+  document.getElementById("pImage").value = p.image || "";
+  document.getElementById("pDesc").value = p.desc || "";
+  document.getElementById("productFormTitle").textContent = "Ürünü Düzenle";
+  document.getElementById("saveProductBtn").textContent = "Değişiklikleri Kaydet";
+  updateImagePreview();
+  document.getElementById("pName").focus();
+}
+
+function deleteProduct(id) {
+  if (!confirm("Bu ürünü silmek istiyor musunuz?")) return;
+  products = products.filter(p => p.id !== id);
+  cart = cart.filter(c => c.id !== id);
+  saveAll();
+  renderProducts();
+  renderCart();
+  renderAdmin();
+  showToast("Ürün silindi.");
+}
+
+function addAccount() {
+  const type = document.getElementById("aType").value;
+  const title = document.getElementById("aTitle").value.trim();
+  const amount = Number(document.getElementById("aAmount").value);
+  const date = document.getElementById("aDate").value || new Date().toISOString().slice(0, 10);
+  if (!title || !Number.isFinite(amount) || amount <= 0) {
+    showToast("Açıklama ve sıfırdan büyük bir tutar girin.", "err");
+    return;
+  }
+  accounts.push({ type, title, amount, date });
+  document.getElementById("aTitle").value = "";
+  document.getElementById("aAmount").value = "";
+  saveAll();
+  renderAdmin();
+  showToast("Kayıt eklendi.");
+}
+
+function deleteAccount(i) {
+  accounts.splice(i, 1);
+  saveAll();
+  renderAdmin();
+  showToast("Kayıt silindi.");
+}
+
+function saveSettings() {
+  settings.storeName = document.getElementById("sStoreName").value.trim() || "ARICI DEPOSU";
+  settings.announcement = document.getElementById("sAnnouncement").value.trim() || defaultSettings.announcement;
+  settings.whatsapp = document.getElementById("sWhatsApp").value.trim();
+  settings.instagram = safeLinkUrl(document.getElementById("sInstagram").value, "https://instagram.com");
+  settings.youtube = safeLinkUrl(document.getElementById("sYoutube").value, "https://youtube.com");
+  settings.facebook = safeLinkUrl(document.getElementById("sFacebook").value, "https://facebook.com");
+  settings.shippingCost = Math.max(0, Number(document.getElementById("sShippingCost").value) || 0);
+  settings.freeShipping = Math.max(0, Number(document.getElementById("sFreeShipping").value) || 0);
+  const pw = document.getElementById("sPassword").value.trim();
+  if (pw) settings.password = pw;
+  document.getElementById("sPassword").value = "";
+  saveAll();
+  applySettings();
+  renderCart();
+  showToast("Ayarlar kaydedildi.");
+}
+
+function applySettings() {
+  document.getElementById("topAnnouncement").textContent = settings.announcement;
+  document.getElementById("brandName").textContent = "🍯 " + settings.storeName;
+  document.getElementById("footerBrand").textContent = settings.storeName;
+  document.title = settings.storeName + " | Arıcılık Malzemeleri";
+  document.getElementById("headerInstagram").href = safeLinkUrl(settings.instagram, "https://instagram.com");
+  document.getElementById("footerInstagram").href = safeLinkUrl(settings.instagram, "https://instagram.com");
+  document.getElementById("footerYoutube").href = safeLinkUrl(settings.youtube, "https://youtube.com");
+  document.getElementById("footerFacebook").href = safeLinkUrl(settings.facebook, "https://facebook.com");
+  const waDigits = String(settings.whatsapp || "").replace(/\D/g, "");
+  document.getElementById("footerWhatsapp").href = waDigits ? `https://wa.me/${waDigits}` : "https://wa.me/";
+}
+
+/* Yedekleme */
+function exportBackup() {
+  const data = { version: 2, exportedAt: new Date().toISOString(), products, accounts, settings };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `arici-deposu-yedek-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast("Yedek dosyası indirildi.");
+}
+
+function importBackup(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!Array.isArray(data.products)) throw new Error("Geçersiz format");
+      products = data.products;
+      if (Array.isArray(data.accounts)) accounts = data.accounts;
+      if (data.settings && typeof data.settings === "object") settings = Object.assign({}, defaultSettings, data.settings);
+      saveAll();
+      applySettings();
+      renderProducts();
+      renderCart();
+      renderAdmin();
+      showToast("Yedek başarıyla geri yüklendi!");
+    } catch {
+      showToast("Geçersiz veya bozuk yedek dosyası.", "err");
+    }
+    e.target.value = "";
+  };
+  reader.readAsText(file);
+}
+
+function resetDemoData() {
+  if (!confirm("Tüm ürünler başlangıç listesine döndürülsün mü?")) return;
+  products = JSON.parse(JSON.stringify(defaultProducts));
+  saveAll();
+  renderProducts();
+  renderCart();
+  renderAdmin();
+  showToast("Varsayılan ürünler geri yüklendi.");
+}
+
+/* Olay Dinleyicileri */
+document.getElementById("search").addEventListener("input", renderProducts);
+document.getElementById("sortSelect").addEventListener("change", renderProducts);
+document.getElementById("onlyInStock").addEventListener("change", renderProducts);
+
+document.getElementById("categories").addEventListener("click", e => {
+  const b = e.target.closest("button[data-cat]");
+  if (!b) return;
+  activeCategory = b.dataset.cat;
+  document.querySelectorAll(".cat").forEach(x => x.classList.toggle("active", x === b));
+  renderProducts();
+});
+
+document.querySelectorAll(".tab[data-pane]").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".tab[data-pane]").forEach(x => x.classList.toggle("active", x === b));
+  document.querySelectorAll(".pane").forEach(x => x.classList.toggle("active", x.id === b.dataset.pane));
+}));
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    closeDetail();
+    closeCart();
+    closeAdmin();
+  }
+});
+
+document.getElementById("year").textContent = new Date().getFullYear();
+document.getElementById("aDate").value = new Date().toISOString().slice(0, 10);
+applySettings();
+renderProducts();
+renderCart();
 </script>
 </body>
 </html>
