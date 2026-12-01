@@ -85,6 +85,29 @@ footer{margin-top:32px;background:var(--dark);color:#ebe4d7;padding:28px 16px 16
 #printArea{display:none}@media print{body>*:not(#printArea){display:none !important}#printArea{display:block !important}}
 @media(max-width:980px){.cat-mosaic{grid-template-columns:repeat(3,1fr)}.shop-layout,.hero-in,.hero-promos,.loc-box,.twocol,.fg{grid-template-columns:1fr}.sidebar{position:static}.h-info{display:none}}
 @media(max-width:600px){.cat-mosaic{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.photo{height:125px}.wa-float{display:none}}
+
+/* Kovan Yönetimi modülü */
+.hive-overlay{display:none;position:fixed;inset:0;background:#f8f6f0;z-index:100;overflow:auto}
+.hive-overlay.open{display:block}
+.hive-top{position:sticky;top:0;background:#2b1d12;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:2}
+.hive-wrap{max-width:1100px;margin:18px auto;padding:0 14px}
+.hive-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.hive-panel{background:#fff;border:1px solid #e7e1d5;border-radius:11px;padding:13px}
+.hive-panel h3{margin:0 0 10px;color:#2b1d12}
+.hive-form{display:grid;gap:7px}
+.hive-form input,.hive-form select,.hive-form textarea{width:100%;padding:9px;border:1px solid #d6cfc2;border-radius:7px;background:#fff}
+.hive-btn{border:0;border-radius:7px;padding:9px 12px;background:#1c4b35;color:#fff;font-weight:750}
+.hive-btn.alt{background:#c88a24;color:#21180d}
+.hive-list{display:grid;gap:7px;margin-top:9px}
+.hive-item{border:1px solid #eee6d8;border-radius:8px;padding:9px;background:#fff}
+.hive-item small{color:#6b6257}
+.hive-muted{color:#6b6257;font-size:12px}
+.hive-warning{background:#fff5d9;border:1px solid #e8ca7b;border-radius:8px;padding:10px;margin-bottom:12px;font-size:13px}
+.hive-stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.hive-stat{background:#fff;border:1px solid #e7e1d5;border-radius:8px;padding:9px 12px;min-width:110px}
+.hive-stat b{display:block;font-size:20px;color:#1c4b35}
+@media(max-width:800px){.hive-grid{grid-template-columns:1fr}.hive-top{align-items:flex-start}.hive-wrap{margin:10px auto}}
+
 </style>
 </head>
 <body>
@@ -94,7 +117,7 @@ footer{margin-top:32px;background:var(--dark);color:#ebe4d7;padding:28px 16px 16
     <a href="#" class="brand" onclick="fCat(-1);return false"><img id="logoImg" class="brand-logo" src="logo.png" alt="Arıcı Deposu"><div><strong id="brandName" style="display:block;font-size:18px;line-height:1.1">Arıcı Deposu</strong><small style="color:var(--orange-d);font-size:11px;font-weight:700">Arıcılığa Dair Her Şey</small></div></a>
     <div class="search-box"><input id="search" type="search" placeholder="Ürün ara: kovan, oksalik asit, yemlik, körük..."><select id="headCatSel" onchange="fCat(Number(this.value))"></select><button onclick="renderProducts()">Ara</button></div>
     <div class="h-info"><div>📧 <b>E-Posta</b><a id="headMail" href="mailto:aricideposu@gmail.com">aricideposu@gmail.com</a></div><div>📍 <b>Mağaza</b>Sancaktepe – Çekmeköy</div></div>
-    <div class="h-acts"><button class="bh" onclick="toggleFavFilter()">♥ (<span id="favCount">0</span>)</button><button class="bh" onclick="openTrack()">📦 Takip</button><button class="bh" onclick="openAdmin()">🏢 Yönetim</button><button class="bh bcart" onclick="openCart()">🛒 <span id="cartCount">0</span> / <span id="cartHeadTot">0 TL</span></button></div>
+    <div class="h-acts"><button class="bh" onclick="toggleFavFilter()">♥ (<span id="favCount">0</span>)</button><button class="bh" onclick="openTrack()">📦 Takip</button><button class="bh" onclick="openHiveModule()">🐝 Kovan Yönetimi</button><button class="bh" onclick="openAdmin()">🏢 Yönetim</button><button class="bh bcart" onclick="openCart()">🛒 <span id="cartCount">0</span> / <span id="cartHeadTot">0 TL</span></button></div>
   </div>
   <div class="sub-nav"><nav class="sub-nav-in" id="categories"></nav></div>
 </header>
@@ -178,6 +201,74 @@ footer{margin-top:32px;background:var(--dark);color:#ebe4d7;padding:28px 16px 16
     </div>
   </div>
 </section></div>
+
+<div class="hive-overlay" id="hiveOverlay">
+  <div class="hive-top">
+    <div><b style="font-size:17px">🐝 Arıcı Deposu — Kovan Yönetimi</b><div style="font-size:11px;color:#eadfc9">Arılıklar • Kovanlar • İşlem geçmişi</div></div>
+    <button class="bh" onclick="closeHiveModule()">✕ Kapat</button>
+  </div>
+  <div class="hive-wrap">
+    <div class="hive-warning"><b>Ön izleme sürümü:</b> Bu aşamada kayıtlar yalnızca bu tarayıcıda tutulur. Hesap girişi ve Supabase bağlantısı henüz eklenmedi. Başka telefondan görünmez; gerçek arıcı/müşteri verisi girmeyin.</div>
+    <div class="hive-stats">
+      <div class="hive-stat"><b id="hiveApiaryCount">0</b><small>Arılık</small></div>
+      <div class="hive-stat"><b id="hiveHiveCount">0</b><small>Kovan</small></div>
+      <div class="hive-stat"><b id="hiveEventCount">0</b><small>İşlem kaydı</small></div>
+    </div>
+    <div class="hive-grid">
+      <section class="hive-panel">
+        <h3>📍 Arılık ekle</h3>
+        <form class="hive-form" onsubmit="hiveAddApiary(event)">
+          <input id="hiveApiaryName" maxlength="100" placeholder="Arılık adı (ör. Köy Arılığı)" required>
+          <input id="hiveApiaryPlace" maxlength="160" placeholder="Konum açıklaması (isteğe bağlı)">
+          <textarea id="hiveApiaryNote" rows="2" maxlength="1000" placeholder="Not (isteğe bağlı)"></textarea>
+          <button class="hive-btn">Arılığı kaydet</button>
+        </form>
+        <div class="hive-list" id="hiveApiaryList"></div>
+      </section>
+      <section class="hive-panel">
+        <h3>🏠 Kovan ekle</h3>
+        <form class="hive-form" onsubmit="hiveAddHive(event)">
+          <select id="hiveApiarySelect" required><option value="">Önce arılık ekleyin</option></select>
+          <input id="hiveNumber" maxlength="40" placeholder="Kovan / plaka numarası" required>
+          <input id="hiveQueenYear" type="number" min="1900" max="2100" placeholder="Ana arı yılı (isteğe bağlı)">
+          <input id="hiveBeeRace" maxlength="80" placeholder="Arı ırkı (isteğe bağlı)">
+          <textarea id="hiveNote" rows="2" maxlength="1000" placeholder="Kovan notu (isteğe bağlı)"></textarea>
+          <button class="hive-btn">Kovanı kaydet</button>
+        </form>
+        <div class="hive-list" id="hiveHiveList"></div>
+      </section>
+      <section class="hive-panel">
+        <h3>📝 Kovan işlemi kaydet</h3>
+        <form class="hive-form" onsubmit="hiveAddEvent(event)">
+          <select id="hiveEventHive" required><option value="">Kovan seçin</option></select>
+          <select id="hiveEventType">
+            <option value="Kontrol">Kontrol</option><option value="Besleme">Besleme</option>
+            <option value="Hasat">Hasat</option><option value="Ana arı">Ana arı</option>
+            <option value="Tedavi">Tedavi</option><option value="İlaç">İlaç</option>
+            <option value="Oğul">Oğul</option><option value="Yer değiştirme">Yer değiştirme</option>
+            <option value="Kışlatma">Kışlatma</option><option value="Diğer">Diğer</option>
+          </select>
+          <input id="hiveEventDate" type="date">
+          <textarea id="hiveEventDescription" rows="3" maxlength="2000" placeholder="Yapılan işlem / gözlem" required></textarea>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+            <input id="hiveEventQty" type="number" min="0" step="0.001" placeholder="Miktar (isteğe bağlı)">
+            <input id="hiveEventUnit" maxlength="30" placeholder="Birim (kg, ml...)">
+          </div>
+          <button class="hive-btn alt">İşlemi kaydet</button>
+        </form>
+      </section>
+    </div>
+    <section class="hive-panel" style="margin-top:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <h3 style="margin:0">📚 Kovan geçmişi</h3>
+        <select id="hiveHistoryFilter" onchange="hiveRender()" style="padding:8px;border:1px solid #d6cfc2;border-radius:7px"><option value="">Bütün kovanlar</option></select>
+      </div>
+      <div class="hive-list" id="hiveHistoryList"></div>
+    </section>
+    <p class="hive-muted" style="margin:12px 2px">QR etiketini sonraki aşamada ekleyeceğiz. Kovan numarası ana kimlik olacak; QR yalnızca hızlı bulma sağlayacak, tek başına erişim izni vermeyecek.</p>
+  </div>
+</div>
+
 <div id="printArea"></div><div class="toast" id="toast"></div>
 
 <script>
@@ -421,6 +512,33 @@ document.getElementById("erpTabs").addEventListener("click",e=>{const b=e.target
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeDialog();closeReceipt();closeDetail();closeCart();closeAdmin();closeTrack();closeLegal()}});
 document.getElementById("year").textContent=new Date().getFullYear();document.getElementById("aDate").value=nowStr().slice(0,10);
 applyLinks();syncCats();renderProducts();renderCart();
+
+// --- Kovan Yönetimi: yerel ön izleme verisi (sunucu bağlantısı henüz yok) ---
+let hiveApiaries = rArr("ad_hive_apiaries", []);
+let hiveHives = rArr("ad_hive_hives", []);
+let hiveEvents = rArr("ad_hive_events", []);
+const hiveEsc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hiveId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ("hive-" + Date.now() + "-" + Math.random().toString(16).slice(2));
+function hiveSave(){sSet("ad_hive_apiaries",JSON.stringify(hiveApiaries));sSet("ad_hive_hives",JSON.stringify(hiveHives));sSet("ad_hive_events",JSON.stringify(hiveEvents))}
+function openHiveModule(){document.getElementById("hiveOverlay").classList.add("open");hiveRender()}
+function closeHiveModule(){document.getElementById("hiveOverlay").classList.remove("open")}
+function hiveAddApiary(e){e.preventDefault();const name=document.getElementById("hiveApiaryName").value.trim();if(!name)return;hiveApiaries.push({id:hiveId(),name,place:document.getElementById("hiveApiaryPlace").value.trim(),note:document.getElementById("hiveApiaryNote").value.trim(),createdAt:new Date().toISOString()});hiveSave();e.target.reset();hiveRender();showToast("Arılık kaydedildi.")}
+function hiveAddHive(e){e.preventDefault();const apiaryId=document.getElementById("hiveApiarySelect").value;const number=document.getElementById("hiveNumber").value.trim();if(!apiaryId||!number)return;if(hiveHives.some(h=>h.apiaryId===apiaryId&&h.number.toLocaleLowerCase("tr")===number.toLocaleLowerCase("tr"))){showToast("Bu arılıkta aynı kovan numarası zaten var.","err");return}const year=document.getElementById("hiveQueenYear").value;hiveHives.push({id:hiveId(),apiaryId,number,queenYear:year?Number(year):null,beeRace:document.getElementById("hiveBeeRace").value.trim(),note:document.getElementById("hiveNote").value.trim(),createdAt:new Date().toISOString()});hiveSave();e.target.reset();hiveRender();showToast("Kovan kaydedildi.")}
+function hiveAddEvent(e){e.preventDefault();const hiveIdValue=document.getElementById("hiveEventHive").value;const description=document.getElementById("hiveEventDescription").value.trim();if(!hiveIdValue||!description)return;const qty=document.getElementById("hiveEventQty").value;hiveEvents.unshift({id:hiveId(),hiveId:hiveIdValue,type:document.getElementById("hiveEventType").value,date:document.getElementById("hiveEventDate").value||new Date().toISOString().slice(0,10),description,quantity:qty===""?null:Number(qty),unit:document.getElementById("hiveEventUnit").value.trim(),createdAt:new Date().toISOString()});hiveSave();e.target.reset();hiveRender();showToast("Kovan işlemi kaydedildi.")}
+function hiveRender(){
+ const aSel=document.getElementById("hiveApiarySelect"),hSel=document.getElementById("hiveEventHive"),fSel=document.getElementById("hiveHistoryFilter");
+ const prevA=aSel.value,prevH=hSel.value,prevF=fSel.value;
+ aSel.innerHTML='<option value="">Arılık seçin</option>'+hiveApiaries.map(a=>`<option value="${hiveEsc(a.id)}">${hiveEsc(a.name)}</option>`).join("");
+ hSel.innerHTML='<option value="">Kovan seçin</option>'+hiveHives.map(h=>{const a=hiveApiaries.find(x=>x.id===h.apiaryId);return `<option value="${hiveEsc(h.id)}">${hiveEsc(h.number)} — ${hiveEsc(a?.name||"Arılık")}</option>`}).join("");
+ fSel.innerHTML='<option value="">Bütün kovanlar</option>'+hiveHives.map(h=>`<option value="${hiveEsc(h.id)}">${hiveEsc(h.number)}</option>`).join("");
+ if(hiveApiaries.some(a=>a.id===prevA))aSel.value=prevA;if(hiveHives.some(h=>h.id===prevH))hSel.value=prevH;if(hiveHives.some(h=>h.id===prevF))fSel.value=prevF;
+ document.getElementById("hiveApiaryCount").textContent=hiveApiaries.length;document.getElementById("hiveHiveCount").textContent=hiveHives.length;document.getElementById("hiveEventCount").textContent=hiveEvents.length;
+ document.getElementById("hiveApiaryList").innerHTML=hiveApiaries.map(a=>`<div class="hive-item"><b>${hiveEsc(a.name)}</b><div class="hive-muted">${hiveEsc(a.place||"Konum belirtilmedi")}</div>${a.note?`<small>${hiveEsc(a.note)}</small>`:""}</div>`).join("")||'<div class="hive-muted">Henüz arılık eklenmedi.</div>';
+ document.getElementById("hiveHiveList").innerHTML=hiveHives.map(h=>{const a=hiveApiaries.find(x=>x.id===h.apiaryId);return `<div class="hive-item"><b>🐝 ${hiveEsc(h.number)}</b> <small>— ${hiveEsc(a?.name||"Arılık")}</small><div class="hive-muted">${h.queenYear?`Ana arı: ${h.queenYear} • `:""}${hiveEsc(h.beeRace||"Arı ırkı belirtilmedi")}</div>${h.note?`<small>${hiveEsc(h.note)}</small>`:""}</div>`}).join("")||'<div class="hive-muted">Henüz kovan eklenmedi.</div>';
+ const filter=fSel.value;const events=hiveEvents.filter(ev=>!filter||ev.hiveId===filter);
+ document.getElementById("hiveHistoryList").innerHTML=events.map(ev=>{const h=hiveHives.find(x=>x.id===ev.hiveId);const a=hiveApiaries.find(x=>x.id===h?.apiaryId);return `<div class="hive-item"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${hiveEsc(ev.type)} — Kovan ${hiveEsc(h?.number||"silinmiş")}</b><small>${hiveEsc(ev.date)}</small></div><div>${hiveEsc(ev.description)}</div><small>${hiveEsc(a?.name||"")} ${ev.quantity!==null&&ev.quantity!==undefined?` • ${hiveEsc(ev.quantity)} ${hiveEsc(ev.unit)}`:""}</small></div>`}).join("")||'<div class="hive-muted">Bu seçimde işlem kaydı yok.</div>';
+}
+
 </script>
 </body>
 </html>
