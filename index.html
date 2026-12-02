@@ -263,7 +263,7 @@ footer{margin-top:32px;background:var(--dark);color:#ebe4d7;padding:28px 16px 16
 <div id="printArea"></div><div class="toast" id="toast"></div>
 
 <script>
-const SUPABASE_URL="https://qvmjthxcovkmmncqmbuj.supabase.co";
+const SUPABASE_URL="https://qnmjtvxcovkrnnmcpmbu.supabase.co";
 const SUPABASE_KEY="sb_publishable_P3_kwcdXaEoZmSnNb5SFxQ_18My";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
@@ -292,7 +292,7 @@ function saveCart(){try{localStorage.setItem("ad_cart",JSON.stringify(cart))}cat
 async function loadStore(){
   const [cRes,pRes,sRes]=await Promise.all([
     sb.from("categories").select("name").order("id"),
-    sb.from("store_products").select("*").order("id"),
+    sb.from("products").select("id,sku,name,category,old_price,price,stock,desi,variants,image_url,description,active").eq("active",true).order("id"),
     sb.from("settings").select("key,value")
   ]);
   if(pRes.error){document.getElementById("resultInfo").textContent="Veritabanı hatası: "+pRes.error.message;return}
