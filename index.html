@@ -200,7 +200,6 @@ footer{margin-top:32px;background:var(--dark);color:#ebe4d7;padding:28px 16px 16
   </div>
 </section></div>
 
-<!-- Arıcı Kovan Yönetimi (Bulut + Kamera Plaka Okuma) -->
 <div class="hive-overlay" id="hiveOverlay">
   <div class="hive-top"><div><b style="font-size:17px">🐝 Arıcı Deposu — Kovan Defteri</b><div style="font-size:11px;color:#eadfc9" id="hiveUserStatus">Bulut Senkronizasyon</div></div><div style="display:flex;gap:6px"><button type="button" class="bh" id="hiveLogoutBtn" style="display:none" onclick="hiveLogout()">Çıkış</button><button type="button" class="bh" onclick="closeHiveModule()">✕ Kapat</button></div></div>
   <div class="hive-wrap">
@@ -264,7 +263,7 @@ footer{margin-top:32px;background:var(--dark);color:#ebe4d7;padding:28px 16px 16
 
 <script>
 const SUPABASE_URL="https://qnmjtvxcovkrnnmcpmbu.supabase.co";
-const SUPABASE_KEY="sb_publishable_P3_kwcdXaEoZmSnNb5SFxQ_18My";
+const SUPABASE_KEY="sb_publishable_P3_kwcdXaEoZmSnNb5SFxQ_1BMjndex";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 const LOGO_SVG="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 110"><rect width="260" height="110" rx="12" fill="#fbf7ee"/><path d="M95 45 L130 22 L165 45 V66 H95 Z" fill="none" stroke="#c6922c" stroke-width="4"/><rect x="118" y="47" width="11" height="14" fill="#c6922c"/><rect x="131" y="47" width="11" height="14" fill="#c6922c"/><text x="86" y="44" font-size="28">🐝</text><text x="130" y="88" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="22" fill="#3b2614">Arıcı Dep⬡su</text><rect x="40" y="94" width="180" height="12" rx="3" fill="#c6922c"/><text x="130" y="103" text-anchor="middle" font-family="Arial" font-size="8.5" fill="#fff" font-weight="700">ARICILIĞA DAİR HER ŞEY</text></svg>`);
@@ -292,14 +291,15 @@ function saveCart(){try{localStorage.setItem("ad_cart",JSON.stringify(cart))}cat
 async function loadStore(){
   const [cRes,pRes,sRes]=await Promise.all([
     sb.from("categories").select("name").order("id"),
-    sb.from("products").select("id,sku,name,category,old_price,price,stock,desi,variants,image_url,description,active").eq("active",true).order("id"),
+    sb.from("store_products").select("*").order("id"),
     sb.from("settings").select("key,value")
   ]);
   if(pRes.error){document.getElementById("resultInfo").textContent="Veritabanı hatası: "+pRes.error.message;return}
   categories=(cRes.data||[]).map(x=>x.name);
   products=(pRes.data||[]).map(p=>({...p,variants:Array.isArray(p.variants)?p.variants:[]}));
   const sm={};(sRes.data||[]).forEach(r=>{sm[r.key]=r.value});
-  settings={...defSet,...sm};
+  let localAp=false;try{localAp=localStorage.getItem("ad_autoprint")==="1"}catch{}
+  settings={...defSet,...sm,autoPrint:localAp};
   applyLinks();syncCats();renderProducts();renderCart();
 }
 
@@ -425,7 +425,6 @@ function sendLastWa(){if(!lastOrder)return;const d=String(settings.whatsapp||"")
 function sendWa(){const items=getResolvedCart();if(!items.length){showToast("Sepet boş.","err");return}const d=String(settings.whatsapp||"").replace(/\D/g,"");if(!d){showToast("WhatsApp ekleyin.","err");return}window.open(`https://wa.me/${d}?text=${encodeURIComponent(`Merhaba ${settings.storeName}, sepetim:\n`+items.map(i=>`• ${i.name} ×${i.qty}`).join("\n")+`\nToplam: ${document.getElementById("cartTotal").textContent}`)}`,"_blank")}
 async function sendIg(){const items=getResolvedCart();if(!items.length){showToast("Sepet boş.","err");return}try{await navigator.clipboard.writeText(`Merhaba, siparişim:\n`+items.map(i=>`• ${i.name} ×${i.qty}`).join("\n")+`\nToplam: ${document.getElementById("cartTotal").textContent}`);showToast("Kopyalandı!");window.open(safeUrl(settings.instagram,"https://instagram.com/aricideposu"),"_blank")}catch{showToast("Kopyalanamadı.","err")}}
 
-/* YÖNETİM PANELİ (SUPABASE AUTH + STORAGE + ERP) */
 async function openAdmin(){
   document.getElementById("adminOverlay").classList.add("open");
   const {data:{session}}=await sb.auth.getSession();
@@ -446,6 +445,7 @@ async function loginAdmin(){
   loadAdminData();showToast("Yönetim paneli açıldı.");
 }
 async function logoutAdmin(){await sb.auth.signOut();openAdmin()}
+function toggleAutoPrint(){settings.autoPrint=document.getElementById("autoPrintToggle").checked;try{localStorage.setItem("ad_autoprint",settings.autoPrint?"1":"0")}catch{}showToast(settings.autoPrint?"Oto-yazdırma AÇIK":"Oto-yazdırma KAPALI")}
 
 async function loadAdminData(){
   const [p,s,l,c,cp,ct,dm]=await Promise.all([
@@ -597,7 +597,6 @@ function printReceiptIdx(idx){const s=erpSales[idx];if(!s)return;const its=s.sal
 function printLabel(pid){const p=erpProducts.find(x=>x.id===pid);if(!p)return;showPrint(`<div class="paper narrow" style="text-align:center"><div style="font-size:11px;font-weight:700">${safeText(settings.storeName)}</div><div style="font-size:15px;font-weight:800;margin:4px 0">${safeText(p.name)}</div><div style="font-size:22px;font-weight:900;margin:4px 0">${money(p.price)}</div><div class="bcode"></div><div style="font-size:12px;letter-spacing:3px">${safeText(p.sku)}</div></div>`)}
 function printBatchOrders(){const pen=erpSales.filter(s=>s.channel==="İnternet"&&!s.order_status.includes("İptal")&&s.order_status!=="Tamamlandı"&&s.order_status!=="Kargoda");if(!pen.length){showToast("Bekleyen sipariş yok.","err");return}const agg={};pen.forEach(s=>(s.sale_items||[]).forEach(i=>{agg[i.product_name]=(agg[i.product_name]||0)+i.qty}));showPrint(`<div class="paper" style="max-width:740px;margin:0 auto"><h2 style="text-align:center">📋 TOPLU RAF TOPLAMA (${pen.length} Sipariş)</h2><div style="border:2px solid #000;padding:10px;margin-bottom:10px">${Object.entries(agg).map(([n,q])=>`<div>☐ <b>${q} ADET</b> — ${safeText(n)}</div>`).join("")}</div>${pen.map(s=>`<div class="batch-card"><b>${safeText(s.id)} — ${safeText(s.customer_name)} (${safeText(s.customer_phone)})</b><div>${safeText(s.customer_address)}</div>${(s.sale_items||[]).map(i=>`<div>☐ <b>${i.qty} adet</b> — ${safeText(i.product_name)}</div>`).join("")}</div>`).join("")}</div>`)}
 
-/* KOVAN YÖNETİMİ + KAMERA PLAKA/QR OKUMA (SUPABASE) */
 async function openHiveModule(){
   document.getElementById("hiveOverlay").classList.add("open");
   const {data:{session}}=await sb.auth.getSession();
