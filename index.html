@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -298,7 +298,12 @@ async function loadStore(){
     sb.from("store_products").select("*").order("id"),
     sb.from("settings").select("key,value")
   ]);
-  if(pRes.error){document.getElementById("resultInfo").textContent="Veritabanı hatası: "+pRes.error.message;return}
+  const failed=[cRes,pRes,sRes].find(x=>x.error);
+  if(failed){
+    document.getElementById("resultInfo").textContent="Veritabanı bağlantı hatası: "+failed.error.message;
+    showToast("Mağaza verileri yüklenemedi. Veritabanı tablolarını ve erişim izinlerini kontrol edin.","err");
+    return;
+  }
   categories=(cRes.data||[]).map(x=>x.name);
   products=(pRes.data||[]).map(p=>({...p,variants:Array.isArray(p.variants)?p.variants:[]}));
   const sm={};(sRes.data||[]).forEach(r=>{sm[r.key]=r.value});
@@ -370,10 +375,11 @@ function calcShipPreview(items,afterDisc,deliv){
 }
 
 async function applyCoupon(){
-  const code=document.getElementById("couponInput").value.trim().toUpperCase();if(!code)return;
+  const code=document.getElementById("couponInput").value.trim().toUpperCase();
+  if(!code)return;
   const {data,error}=await sb.rpc("check_coupon",{p_code:code});
-  if(error){appliedCoupon=null;showToast(error.message,"err");renderCart();return}
-  appliedCoupon=data;showToast(`"${data.code}" uygulandı!`);renderCart();
+  if(error||!data){appliedCoupon=null;showToast(error?.message||"Kupon geçersiz veya kullanım koşulları sağlanmıyor.","err");renderCart();return}
+  appliedCoupon=data;showToast(`"${data.code||code}" uygulandı!`);renderCart();
 }
 function renderCart(){
   const items=getResolvedCart();cart=items.map(i=>({id:Number(i.id),variant:i.variant,qty:i.qty}));saveCart();
@@ -409,7 +415,7 @@ async function placeWebOrder(){
     deliveryType:deliv,paymentMethod:document.getElementById("webPayMethod").value,
     couponCode:appliedCoupon?.code||"",note:document.getElementById("cNote").value.trim()
   }});
-  if(error){eb.textContent=error.message;eb.style.display="block";return}
+  if(error||!data||!data.id){eb.textContent=error?.message||"Sipariş sonucu alınamadı. Siparişin oluşup oluşmadığını yönetim panelinden kontrol edin; tekrar göndermeden önce kontrol edin.";eb.style.display="block";return}
   lastOrder=data;cart=[];appliedCoupon=null;renderCart();
   document.getElementById("orderDoneMsg").innerHTML=`Sipariş No: <b>${safeText(data.id)}</b><br>Toplam: <b>${money(data.total)}</b>`;
   document.getElementById("orderDoneBox").style.display="block";showToast("Sipariş buluta kaydedildi!");
@@ -418,10 +424,11 @@ async function placeWebOrder(){
 function openTrack(){document.getElementById("trackOverlay").classList.add("open")}
 function closeTrack(){document.getElementById("trackOverlay").classList.remove("open")}
 async function lookupOrder(){
-  const box=document.getElementById("trackResult");
-  const {data:s,error}=await sb.rpc("track_order",{p_code:document.getElementById("trackCode").value,p_phone:document.getElementById("trackPhone").value});
-  if(error){box.innerHTML=`<p class="muted" style="color:var(--danger)">${safeText(error.message)}</p>`;return}
-  box.innerHTML=`<div class="box"><h4>${safeText(s.id)} — <span class="tag t-blue">${safeText(s.orderStatus)}</span></h4><div><b>Alıcı:</b> ${safeText(s.customerName)}</div><div><b>Ödeme:</b> ${safeText(s.paymentMethod)} (${safeText(s.paymentStatus)})</div>${s.trackingNo?`<div><b>Kargo:</b> ${safeText(s.cargoFirm)} <code>${safeText(s.trackingNo)}</code></div>`:""}<div><b>Tutar:</b> ${money(s.total)}</div></div>`;
+  const box=document.getElementById("trackResult"),code=document.getElementById("trackCode").value.trim(),phone=document.getElementById("trackPhone").value.trim();
+  if(!code||!phone){box.innerHTML='<p class="muted" style="color:var(--danger)">Sipariş numarası ve siparişte kullanılan telefon numarasını girin.</p>';return}
+  const {data:s,error}=await sb.rpc("track_order",{p_code:code,p_phone:phone});
+  if(error||!s){box.innerHTML=`<p class="muted" style="color:var(--danger)">${safeText(error?.message||"Bu bilgilerle eşleşen sipariş bulunamadı.")}</p>`;return}
+  box.innerHTML=`<div class="box"><h4>${safeText(s.id)} — <span class="tag t-blue">${safeText(s.orderStatus||"Durum bilinmiyor")}</span></h4><div><b>Alıcı:</b> ${safeText(s.customerName||"-")}</div><div><b>Ödeme:</b> ${safeText(s.paymentMethod||"-")} (${safeText(s.paymentStatus||"-")})</div>${s.trackingNo?`<div><b>Kargo:</b> ${safeText(s.cargoFirm||"")} <code>${safeText(s.trackingNo)}</code></div>`:""}<div><b>Tutar:</b> ${money(s.total)}</div></div>`;
 }
 function openLegal(){document.getElementById("legalContent").innerHTML=`<p><b>SATICI:</b> ${safeText(settings.storeName)} (${safeText(settings.address)} | ${safeText(settings.email)})</p><p>Alıcı sipariş öncesi ürün fiyatını, kargo/desi tutarını ve 14 gün cayma hakkını kabul eder.</p>`;document.getElementById("legalOverlay").classList.add("open")}
 function closeLegal(){document.getElementById("legalOverlay").classList.remove("open")}
@@ -491,10 +498,12 @@ async function loadAdminData(){
       sb.from("categories").select("*").order("id"),
       sb.rpc("get_demand_forecast")
     ]);
-    const failed=[p,s,l,c,cp,ct,dm].find(x=>x.error);
+    const failed=[p,s,l,c,cp,ct].find(x=>x.error);
     if(failed) throw failed.error;
     erpProducts=(p.data||[]).map(x=>({...x,variants:Array.isArray(x.variants)?x.variants:[]}));
-    erpSales=s.data||[];erpLedger=l.data||[];erpContacts=c.data||[];erpCoupons=cp.data||[];erpCats=ct.data||[];erpDemand=dm.data||[];
+    erpSales=s.data||[];erpLedger=l.data||[];erpContacts=c.data||[];erpCoupons=cp.data||[];erpCats=ct.data||[];
+    erpDemand=dm.error?[]:(dm.data||[]);
+    if(dm.error) console.warn("Talep tahmin raporu kullanılamıyor:",dm.error.message);
     renderAdmin();
   }catch(err){showToast("Yönetim verileri yüklenemedi: "+(err.message||err),"err");console.error("loadAdminData:",err);throw err}
 }
@@ -637,7 +646,8 @@ function renderDemandAdmin(){document.getElementById("demandRows").innerHTML=erp
 function renderSettingsAdmin(){document.getElementById("sShipMode").value=settings.shippingMode||"desi";document.getElementById("sShippingCost").value=settings.shippingCost;document.getElementById("sShipBase").value=settings.shipBase;document.getElementById("sShipPerDesi").value=settings.shipPerDesi;document.getElementById("sFreeShipping").value=settings.freeShipping;document.getElementById("sMaxSubPct").value=settings.maxSubPct??35;document.getElementById("sExpressFee").value=settings.expressFee;document.getElementById("sCodFee").value=settings.codFee;document.getElementById("sStoreName").value=settings.storeName;document.getElementById("sMarquee").value=settings.marqueeText||defSet.marqueeText;document.getElementById("sAddress").value=settings.address||"";document.getElementById("sMapUrl").value=settings.mapUrl||"";document.getElementById("sHours").value=settings.hours||"";document.getElementById("sEmail").value=settings.email||"";document.getElementById("sCompanyInfo").value=settings.companyInfo;document.getElementById("sIbanName").value=settings.ibanName;document.getElementById("sIban").value=settings.iban;document.getElementById("sWhatsApp").value=settings.whatsapp;document.getElementById("sInstagram").value=settings.instagram;document.getElementById("sFacebook").value=settings.facebook||"";document.getElementById("sLogoUrl").value=settings.logoUrl||"";document.getElementById("couponRows").innerHTML=erpCoupons.map(c=>`<tr><td><b>${safeText(c.code)}</b></td><td>${c.type==='percent'?'%'+c.value:money(c.value)}</td><td>${money(c.min_order)}</td><td><button type="button" class="danger" onclick="delCoupon('${safeText(c.code)}')">Sil</button></td></tr>`).join("")}
 async function saveSettings(){
   const pairs={shippingMode:document.getElementById("sShipMode").value,shippingCost:document.getElementById("sShippingCost").value,shipBase:document.getElementById("sShipBase").value,shipPerDesi:document.getElementById("sShipPerDesi").value,freeShipping:document.getElementById("sFreeShipping").value,maxSubPct:document.getElementById("sMaxSubPct").value,expressFee:document.getElementById("sExpressFee").value,codFee:document.getElementById("sCodFee").value,storeName:document.getElementById("sStoreName").value.trim()||"ARICI DEPOSU",marqueeText:document.getElementById("sMarquee").value.trim(),address:document.getElementById("sAddress").value.trim(),mapUrl:safeUrl(document.getElementById("sMapUrl").value,defSet.mapUrl),hours:document.getElementById("sHours").value.trim(),email:document.getElementById("sEmail").value.trim(),companyInfo:document.getElementById("sCompanyInfo").value.trim(),ibanName:document.getElementById("sIbanName").value.trim(),iban:document.getElementById("sIban").value.trim(),whatsapp:document.getElementById("sWhatsApp").value.trim(),instagram:safeUrl(document.getElementById("sInstagram").value,"https://instagram.com/aricideposu"),facebook:safeUrl(document.getElementById("sFacebook").value,"https://facebook.com/aricideposu"),logoUrl:document.getElementById("sLogoUrl").value.trim()};
-  await sb.from("settings").upsert(Object.entries(pairs).map(([key,value])=>({key,value:String(value??"")})));
+  const {error}=await sb.from("settings").upsert(Object.entries(pairs).map(([key,value])=>({key,value:String(value??"")})));
+  if(error){showToast("Ayarlar kaydedilemedi: "+error.message,"err");return}
   await loadStore();showToast("Ayarlar buluta kaydedildi.");
 }
 async function addCoupon(){const c=document.getElementById("cpCode").value.trim().toUpperCase(),t=document.getElementById("cpType").value,v=Number(document.getElementById("cpVal").value),m=Number(document.getElementById("cpMin").value)||0;if(!c||!(v>0))return;await sb.from("coupons").upsert({code:c,type:t,value:v,min_order:m,active:true});["cpCode","cpVal","cpMin"].forEach(i=>document.getElementById(i).value="");await loadAdminData()}
@@ -665,21 +675,28 @@ function printBatchOrders(){const pen=erpSales.filter(s=>s.channel==="İnternet"
 
 async function openHiveModule(){
   document.getElementById("hiveOverlay").classList.add("open");
-  const {data:{session}}=await sb.auth.getSession();
-  if(session){document.getElementById("hiveAuthBox").style.display="none";document.getElementById("hiveAppBox").style.display="block";document.getElementById("hiveLogoutBtn").style.display="inline-flex";document.getElementById("hiveUserStatus").textContent=session.user.email;loadHiveData()}
-  else{document.getElementById("hiveAuthBox").style.display="block";document.getElementById("hiveAppBox").style.display="none";document.getElementById("hiveLogoutBtn").style.display="none"}
+  try{
+    const {data,error}=await sb.auth.getSession();
+    if(error)throw error;
+    const session=data?.session;
+    if(session){document.getElementById("hiveAuthBox").style.display="none";document.getElementById("hiveAppBox").style.display="block";document.getElementById("hiveLogoutBtn").style.display="inline-flex";document.getElementById("hiveUserStatus").textContent=session.user.email||"Giriş yapıldı";await loadHiveData()}
+    else{document.getElementById("hiveAuthBox").style.display="block";document.getElementById("hiveAppBox").style.display="none";document.getElementById("hiveLogoutBtn").style.display="none"}
+  }catch(err){showToast("Kovan hesabı kontrol edilemedi: "+(err.message||err),"err")}
 }
 function closeHiveModule(){document.getElementById("hiveOverlay").classList.remove("open")}
 async function hiveAuth(mode){
   const email=document.getElementById("hEmail").value.trim(),password=document.getElementById("hPass").value;
   if(!email||password.length<6){showToast("E-posta ve en az 6 haneli şifre girin.","err");return}
-  const {error}=mode==="signup"?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});
+  const {data,error}=mode==="signup"?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});
   if(error){showToast(error.message,"err");return}
-  showToast(mode==="signup"?"Hesap açıldı!":"Giriş yapıldı!");openHiveModule();
+  if(mode==="signup"&&!data?.session){showToast("Kayıt oluşturuldu. Giriş yapmadan önce e-posta doğrulaması gerekiyorsa gelen kutunuzu kontrol edin.");return}
+  showToast(mode==="signup"?"Hesap açıldı!":"Giriş yapıldı!");await openHiveModule();
 }
 async function hiveLogout(){await sb.auth.signOut();openHiveModule()}
 async function loadHiveData(){
   const [h,l]=await Promise.all([sb.from("hives").select("*").order("id",{ascending:false}),sb.from("hive_logs").select("*").order("id",{ascending:false}).limit(150)]);
+  const failed=[h,l].find(x=>x.error);
+  if(failed){showToast("Kovan kayıtları yüklenemedi: "+failed.error.message,"err");return}
   hiveHives=h.data||[];hiveLogs=l.data||[];hiveRender();
 }
 async function hiveAddHive(e){
@@ -716,7 +733,7 @@ async function scanHivePhoto(e){
   try{
     if("BarcodeDetector" in window){
       const bd=new BarcodeDetector(),bmp=await createImageBitmap(f),codes=await bd.detect(bmp);
-      if(codes.length){const val=codes[0].rawValue.trim();document.getElementById("hivePlate").value=val;document.getElementById("hiveNumber").value=val;st.textContent="✅ Barkod/QR okundu: "+val;return}
+      if(codes.length){const val=codes[0].rawValue.trim();document.getElementById("hivePlate").value=val;document.getElementById("hiveNumber").value=val;st.textContent="✅ Barkod/QR okundu: "+val;e.target.value="";return}
     }
     if(!window.Tesseract){
       st.textContent="⏳ OCR okuyucu yükleniyor...";
@@ -740,4 +757,3 @@ loadStore();
 </script>
 </body>
 </html>
-```
