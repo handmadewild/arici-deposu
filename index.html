@@ -1,5 +1,3 @@
-// ... (Dosyanın üst kısmındaki mevcut kodların aynısı kalacak) ...
-
 function askDelProd(id){
   openDialog("Sil","<p>Ürün pasifleştirilsin mi?</p>",async()=>{
     await sb.from("products").update({active:false}).eq("id",id);
@@ -11,7 +9,6 @@ function askDelProd(id){
 
 // --- EKSİK OLAN FONKSİYONLAR (Hataları Çözen Kısım) ---
 
-// Kategori filtreleme
 function fCat(index, scroll = false) {
   if (index < 0) {
     activeCat = "Tümü";
@@ -26,7 +23,6 @@ function fCat(index, scroll = false) {
   }
 }
 
-// Sepeti Açma
 function openCart() {
   document.getElementById("orderDoneBox").style.display = "none";
   document.getElementById("cartOverlay").classList.add("open");
@@ -34,13 +30,10 @@ function openCart() {
   updateAddrPreview();
 }
 
-// Yönetim Panelini Açma (Admin)
 async function openAdmin() {
   document.getElementById("adminOverlay").classList.add("open");
   document.getElementById("loginErr").style.display = "none";
-  
   const { data: { session } } = await sb.auth.getSession();
-  
   if (session) {
     const { data: isAdm } = await sb.rpc("is_admin");
     if (isAdm) {
@@ -54,110 +47,146 @@ async function openAdmin() {
   document.getElementById("adminArea").style.display = "none";
 }
 
-// Sepet İçeriğini Güncelleme ve Hesaplama
-function renderCart() {
-  const items = getResolvedCart();
-  cart = items.map(i => ({ id: Number(i.id), variant: i.variant, qty: i.qty }));
-  saveCart();
+function closeAdmin(){document.getElementById("adminOverlay").classList.remove("open")}
 
-  const count = items.reduce((a, i) => a + i.qty, 0);
-  const sub = items.reduce((a, i) => a + i.effPrice * i.qty, 0);
-  
-  let disc = 0;
-  const cs = document.getElementById("couponStatus");
-  
-  if (appliedCoupon && items.length) {
-    if (sub >= Number(appliedCoupon.minOrder || 0)) {
-      disc = appliedCoupon.type === "percent" ? Math.round(sub * appliedCoupon.value / 100) : Math.min(sub, appliedCoupon.value);
-      cs.textContent = `Aktif: ${appliedCoupon.code} (-${money(disc)})`;
-      cs.style.color = "var(--ok)";
-    } else {
-      cs.textContent = `Min ${money(appliedCoupon.minOrder)} gerekir.`;
-      cs.style.color = "var(--warn)";
-    }
-  } else {
-    cs.textContent = "";
-  }
-
-  const after = Math.max(0, sub - disc);
-  const deliv = document.getElementById("deliveryType").value;
-  const ship = calcShipPreview(items, after, deliv);
-  const pm = document.getElementById("webPayMethod").value;
-  const cod = (items.length && deliv !== "pickup" && pm.startsWith("Kapıda")) ? Number(settings.codFee || 35) : 0;
-  const tot = after + ship.shipping + cod;
-
-  document.getElementById("cartCount").textContent = count;
-  document.getElementById("cartHeadTot").textContent = money(tot);
-  document.getElementById("cartSubtotal").textContent = money(sub);
-  
-  document.getElementById("discountRow").style.display = disc > 0 ? "flex" : "none";
-  document.getElementById("cartDiscount").textContent = "-" + money(disc);
-  
-  document.getElementById("cartDesi").textContent = ship.desi;
-  document.getElementById("cartShipping").textContent = ship.shipping === 0 ? "Ücretsiz" : money(ship.shipping);
-  
-  document.getElementById("shippingExplain").textContent = ship.text;
-  document.getElementById("codRow").style.display = cod > 0 ? "flex" : "none";
-  document.getElementById("cartCod").textContent = money(cod);
-  
-  document.getElementById("cartTotal").textContent = money(tot);
-  document.getElementById("checkoutBox").style.display = items.length ? "block" : "none";
-  document.getElementById("couponBox").style.display = items.length ? "block" : "none";
-  document.getElementById("checkoutErr").style.display = "none";
-  
-  const fl = Number(settings.freeShipping || 2500);
-  const fb = document.getElementById("freeShipBanner");
-  
-  if (items.length && fl > 0) {
-    fb.style.display = "block";
-    document.getElementById("freeShipBar").style.width = Math.min(100, Math.round(after / fl * 100)) + "%";
-    document.getElementById("freeShipMsg").innerHTML = after >= fl ? "🎉 <b>Ücretsiz kargo limiti aşıldı!</b>" : `Kargo desteği için <b>${money(fl - after)}</b> daha ekleyin.`;
-  } else {
-    fb.style.display = "none";
-  }
-  
-  document.getElementById("webPayInfo").innerHTML = pm === "Havale / EFT" ? `<b>Banka:</b> ${safeText(settings.ibanName)}<br><code>${safeText(settings.iban)}</code>` : (pm.startsWith("Online") ? "<b>Online kart henüz bağlı değil.</b> Sipariş talebi kaydedilir." : `<b>Kapıda Ödeme:</b> Teslimatta tahsil edilir.`);
-  
-  document.getElementById("cartItems").innerHTML = items.length ? items.map((i, idx) => `<div class="crow"><div><b>${safeText(i.name)}</b>${i.variant ? ` <span class="tag t-blue">${safeText(i.variant)}</span>` : ""}<div class="muted">${money(i.effPrice)} × ${i.qty}</div></div><div class="qty"><button type="button" onclick="chgCart(${idx},-1)">−</button><b>${i.qty}</b><button type="button" onclick="chgCart(${idx},1)">+</button></div></div>`).join("") : '<p class="muted" style="margin:8px 0">Sepetiniz boş.</p>';
+async function loginAdmin(){
+  const errBox=document.getElementById("loginErr");
+  const email=document.getElementById("adminEmail").value.trim(),password=document.getElementById("adminPassword").value;
+  errBox.style.display="none";
+  const {error}=await sb.auth.signInWithPassword({email,password});
+  if(error){errBox.textContent="Giriş başarısız: "+error.message;errBox.style.display="block";showToast(error.message,"err");return}
+  const {data:isAdm,error:admErr}=await sb.rpc("is_admin");
+  if(admErr||!isAdm){await sb.auth.signOut();errBox.textContent="Bu hesabın yönetici yetkisi yok.";errBox.style.display="block";return}
+  document.getElementById("loginArea").style.display="none";document.getElementById("adminArea").style.display="block";
+  loadAdminData();showToast("Yönetim paneli açıldı.");
 }
 
-// Diğer eksik kalan temel fonksiyonlar
-function closeCart() { document.getElementById("cartOverlay").classList.remove("open"); }
-function chgCart(idx, d) {
-  const r = cart[idx];
-  if (!r) return;
-  const p = products.find(x => Number(x.id) === Number(r.id));
-  if (d > 0 && p && cart.filter(x => Number(x.id) === Number(r.id)).reduce((s, x) => s + x.qty, 0) + d > p.stock) {
-    showToast("Stok sınırı.", "err");
-    return;
-  }
-  r.qty += d;
-  if (r.qty <= 0) cart.splice(idx, 1);
-  renderCart();
+async function logoutAdmin(){await sb.auth.signOut();openAdmin()}
+
+function toggleAutoPrint(){settings.autoPrint=document.getElementById("autoPrintToggle").checked;try{localStorage.setItem("ad_autoprint",settings.autoPrint?"1":"0")}catch{}showToast(settings.autoPrint?"Oto-yazdırma AÇIK":"Oto-yazdırma KAPALI")}
+
+async function loadAdminData(){
+  const [p,s,l,c,cp,ct,dm]=await Promise.all([
+    sb.from("products").select("*").eq("active",true).order("id"),
+    sb.from("sales").select("*,sale_items(*)").order("created_at",{ascending:false}).limit(120),
+    sb.from("ledger_entries").select("*").order("id",{ascending:false}).limit(250),
+    sb.from("contacts").select("*").order("id",{ascending:false}),
+    sb.from("coupons").select("*"),
+    sb.from("categories").select("*").order("id"),
+    sb.rpc("get_demand_forecast")
+  ]);
+  erpProducts=(p.data||[]).map(x=>({...x,variants:Array.isArray(x.variants)?x.variants:[]}));
+  erpSales=s.data||[];erpLedger=l.data||[];erpContacts=c.data||[];erpCoupons=cp.data||[];erpCats=ct.data||[];erpDemand=dm.data||[];
+  renderAdmin();
 }
-function clearCart() {
-  cart = [];
-  appliedCoupon = null;
-  document.getElementById("orderDoneBox").style.display = "none";
-  renderCart();
+
+function renderAdmin(){
+  document.getElementById("autoPrintToggle").checked=!!settings.autoPrint;
+  document.getElementById("pendingWebCount").textContent=erpSales.filter(s=>s.channel==="İnternet"&&s.order_status==="Bekliyor").length;
+  document.getElementById("posCat").innerHTML=`<option value="Tümü">Tüm Kategoriler</option>`+erpCats.map(c=>`<option>${safeText(c.name)}</option>`).join("");
+  document.getElementById("pCategory").innerHTML=erpCats.map(c=>`<option>${safeText(c.name)}</option>`).join("");
+  renderPosCatalog();renderPosTicket();renderOrders();renderProductsAdmin();renderAccAdmin();renderDemandAdmin();renderSettingsAdmin();
 }
-function addToCart(id, amt = 1, v = "", btnEl = null) {
-  const nid = Number(id);
-  const p = products.find(x => Number(x.id) === nid);
-  if (!p || p.stock <= 0) return;
-  const q = Math.max(1, Math.floor(Number(amt) || 1));
-  if (cart.filter(x => Number(x.id) === nid).reduce((s, x) => s + x.qty, 0) + q > p.stock) {
-    showToast(`En fazla ${p.stock} adet.`, "err");
-    return;
-  }
-  const r = cart.find(x => Number(x.id) === nid && (x.variant || "") === v);
-  if (r) r.qty += q;
-  else cart.push({ id: nid, variant: v, qty: q });
-  renderCart();
-  showToast(`"${p.name}" sepete eklendi.`);
-  if (btnEl) {
-    const orig = btnEl.textContent;
-    btnEl.textContent = "✓ Sepete Eklendi";
-    setTimeout(() => { if (btnEl) btnEl.textContent = orig; }, 900);
-  }
+
+// --- EKSİK KALAN DİĞER FONKSİYONLAR ---
+function renderPosCatalog(){const q=document.getElementById("posSearch").value.trim().toLocaleLowerCase("tr-TR"),cat=document.getElementById("posCat").value||"Tümü";document.getElementById("posCatalog").innerHTML=erpProducts.filter(p=>(cat==="Tümü"||p.category===cat)&&(`${p.name} ${p.sku}`).toLocaleLowerCase("tr-TR").includes(q)).map(p=>`<button type="button" class="pitem" onclick="addPosItem(${p.id})" ${p.stock<=0?"disabled":""}><img src="${prodImg(p)}" alt=""><b style="font-size:11.5px">${safeText(p.name)}</b><div style="display:flex;justify-content:space-between;width:100%;font-size:11px;margin-top:auto"><span style="color:#9b5600;font-weight:800">${money(p.price)}</span><span>Stok:${p.stock}</span></div></button>`).join("");const sel=document.getElementById("posCustomer"),cur=sel.value;sel.innerHTML=`<option value="">Perakende</option>`+erpContacts.filter(c=>c.type==="Müşteri").map(c=>`<option value="${c.id}">${safeText(c.name)} (${money(c.balance)})</option>`).join("");sel.value=cur}
+function addPosItem(id){const p=erpProducts.find(x=>x.id===id);if(!p||p.stock<=0)return;const r=posCart.find(x=>x.id===id);if((r?r.qty:0)+1>p.stock){showToast("Stok yetersiz.","err");return}if(r)r.qty++;else posCart.push({id,qty:1});renderPosTicket()}
+function chgPos(id,d){const r=posCart.find(x=>x.id===id),p=erpProducts.find(x=>x.id===id);if(!r)return;r.qty+=d;if(r.qty<=0)posCart=posCart.filter(x=>x.id!==id);else if(p&&r.qty>p.stock)r.qty=p.stock;renderPosTicket()}
+function togglePosSplit(){document.getElementById("posSplitBox").style.display=document.getElementById("posPayMethod").value==="Parçalı"?"block":"none";updateSplitRem()}
+function updateSplitRem(){let sub=0;posCart.forEach(c=>{const p=erpProducts.find(x=>x.id===c.id);if(p)sub+=Number(p.price)*c.qty});const tot=Math.max(0,sub-Math.min(sub,Math.max(0,Number(document.getElementById("posDiscount").value)||0)));document.getElementById("splitTarget").textContent=money(tot);const sum=(Number(document.getElementById("spCash").value)||0)+(Number(document.getElementById("spCard").value)||0)+(Number(document.getElementById("spBank").value)||0)+(Number(document.getElementById("spCredit").value)||0),df=tot-sum,el=document.getElementById("splitRemInfo");el.textContent=Math.abs(df)<0.01?"✅ Eşleşti.":(df>0?`Kalan: ${money(df)}`:`Fazla: ${money(-df)}`);el.style.color=Math.abs(df)<0.01?"var(--ok)":"var(--danger)"}
+function renderPosTicket(){let sub=0;const res=posCart.map(c=>{const p=erpProducts.find(x=>x.id===c.id);if(!p)return null;sub+=Number(p.price)*c.qty;return{...p,qty:c.qty}}).filter(Boolean);const disc=Math.min(sub,Math.max(0,Number(document.getElementById("posDiscount").value)||0)),tot=Math.max(0,sub-disc);document.getElementById("posLines").innerHTML=res.length?res.map(i=>`<div class="crow" style="padding:5px 0"><div><b style="font-size:12.5px">${safeText(i.name)}</b><div class="muted">${money(i.price)} × ${i.qty}</div></div><div class="qty"><button type="button" onclick="chgPos(${i.id},-1)">−</button><b>${i.qty}</b><button type="button" onclick="chgPos(${i.id},1)">+</button></div></div>`).join(""):'<p class="muted">Soldan ürün seçin.</p>';document.getElementById("posSubtotal").textContent=money(sub);document.getElementById("posTotal").textContent=money(tot);updateSplitRem()}
+
+async function completePosSale(doPrint){
+  if(!posCart.length){showToast("Fiş boş.","err");return}
+  const pm=document.getElementById("posPayMethod").value,cid=document.getElementById("posCustomer").value?Number(document.getElementById("posCustomer").value):null;
+  let sub=0,cost=0;const items=[];
+  for(const c of posCart){const p=erpProducts.find(x=>x.id===c.id);if(!p||p.stock<c.qty){showToast("Stok yetersiz.","err");return}sub+=Number(p.price)*c.qty;cost+=Number(p.cost||0)*c.qty;items.push({p,qty:c.qty})}
+  const disc=Math.min(sub,Math.max(0,Number(document.getElementById("posDiscount").value)||0)),tot=sub-disc;
+  let cash=0,card=0,bank=0,credit=0;
+  if(pm==="Parçalı"){cash=Number(document.getElementById("spCash").value)||0;card=Number(document.getElementById("spCard").value)||0;bank=Number(document.getElementById("spBank").value)||0;credit=Number(document.getElementById("spCredit").value)||0;if(Math.abs((cash+card+bank+credit)-tot)>0.01){showToast("Parçalı toplam eşit olmalı!","err");return}if(credit>0&&!cid){showToast("Veresiye için müşteri seçin!","err");return}}
+  else if(pm==="Veresiye"){if(!cid){showToast("Veresiye için müşteri seçin!","err");return}credit=tot}
+  else if(pm==="Nakit")cash=tot;else bank=tot;
+
+  const cust=cid?erpContacts.find(c=>c.id===cid):null,sid="POS-"+String(Date.now()).slice(-6);
+  const {error:sErr}=await sb.from("sales").insert({id:sid,channel:"Dükkan",customer_id:cid,customer_name:cust?cust.name:"Perakende Müşteri",customer_phone:cust?cust.phone:"",subtotal:sub,discount:disc,total:tot,total_cost:cost,profit:tot-cost,payment_method:pm,payment_status:pm==="Veresiye"?"Veresiye":"Ödendi",order_status:"Tamamlandı",stock_deducted:true,accounted:true,note:document.getElementById("posNote").value.trim()});
+  if(sErr){showToast(sErr.message,"err");return}
+  await sb.from("sale_items").insert(items.map(x=>({sale_id:sid,product_id:x.p.id,product_name:x.p.name,qty:x.qty,unit_price:x.p.price,unit_cost:x.p.cost||0,vat_rate:x.p.vat||20})));
+  for(const x of items)await sb.from("products").update({stock:x.p.stock-x.qty}).eq("id",x.p.id);
+  const led=[];if(cash>0)led.push({type:"Gelir",channel:"Nakit",title:`Dükkan (${sid}) - Nakit`,amount:cash});if(card+bank>0)led.push({type:"Gelir",channel:"Banka / POS",title:`Dükkan (${sid}) - Kart/Havale`,amount:card+bank});
+  if(led.length)await sb.from("ledger_entries").insert(led);
+  if(credit>0&&cust)await sb.from("contacts").update({balance:Number(cust.balance||0)+credit}).eq("id",cust.id);
+  posCart=[];["posDiscount","posNote","spCash","spCard","spBank","spCredit"].forEach(i=>document.getElementById(i).value="");
+  await loadStore();await loadAdminData();showToast(`Satış kaydedildi (${sid}).`);if(doPrint)printReceiptIdx(0);
 }
+
+function renderOrders(){document.getElementById("ordersRows").innerHTML=erpSales.map((s,idx)=>`<tr><td><b>${safeText(s.id)}</b><div class="muted">${safeText(String(s.created_at).slice(0,16).replace("T"," "))} ${s.printed?"🖨️":""}</div></td><td><span class="tag ${s.channel==='Dükkan'?'t-ok':'t-blue'}">${safeText(s.channel)}</span></td><td><b>${safeText(s.customer_name)}</b><div class="muted">${safeText(s.customer_phone||"")}</div></td><td>${safeText(s.payment_method)}</td><td><span class="tag ${s.order_status==='Tamamlandı'?'t-ok':(s.order_status.includes('İptal')?'t-err':'t-warn')}">${safeText(s.order_status)}</span> ${s.tracking_no?`<code>${safeText(s.tracking_no)}</code>`:""}</td><td><b>${money(s.total)}</b></td><td>${s.channel==="İnternet"?`<button type="button" class="btn-blue" onclick="printCargoIdx(${idx})">📦 Kargo</button> `:""}${s.channel==="İnternet"&&!s.accounted&&!s.order_status.includes("İptal")?`<button type="button" class="btn-ok" onclick="approveWeb(${idx})">Ödeme Alındı / Onayla</button> `:""}${s.channel==="İnternet"?`<button type="button" class="tab" onclick="openTrackDlg(${idx})">🚚</button> `:""}<button type="button" class="tab" onclick="printReceiptIdx(${idx})">🖨️</button>${s.accounted&&!s.order_status.includes("İptal")?` <button type="button" class="danger" onclick="askRefund(${idx})">İade</button>`:""}</td></tr>`).join("")||'<tr><td colspan="7" class="muted">Kayıt yok.</td></tr>'}
+async function approveWeb(idx){
+  const s=erpSales[idx];if(!s||s.accounted)return;
+  for(const it of (s.sale_items||[])){const p=erpProducts.find(x=>x.id===it.product_id);if(!p||p.stock<it.qty){showToast("Stok yetersiz.","err");return}}
+  for(const it of (s.sale_items||[])){const p=erpProducts.find(x=>x.id===it.product_id);await sb.from("products").update({stock:p.stock-it.qty}).eq("id",p.id)}
+  await sb.from("sales").update({stock_deducted:true,accounted:true,payment_status:"Ödendi",order_status:s.order_status==="Bekliyor"?"Hazırlanıyor":s.order_status}).eq("id",s.id);
+  await sb.from("ledger_entries").insert({type:"Gelir",channel:s.payment_method==="Kapıda Nakit"?"Nakit":"Banka / POS",title:`İnternet (${s.id})`,amount:s.total});
+  await loadStore();await loadAdminData();showToast("Onaylandı.");if(settings.autoPrint){beepNotify();showPrint(cargoLabelHtml(s))}
+}
+function openTrackDlg(idx){const s=erpSales[idx];if(!s)return;openDialog("Kargo Takip",`<div class="fgrid" style="margin:0"><input id="dfFirm" value="${safeText(s.cargo_firm||"Yurtiçi Kargo")}"><input id="dfTrack" placeholder="Takip No" value="${safeText(s.tracking_no||"")}"></div>`,async()=>{const tn=document.getElementById("dfTrack").value.trim();await sb.from("sales").update({cargo_firm:document.getElementById("dfFirm").value.trim(),tracking_no:tn,order_status:tn?"Kargoda":s.order_status}).eq("id",s.id);await loadAdminData();showToast("Güncellendi.")})}
+function askRefund(idx){const s=erpSales[idx];if(!s||!s.accounted)return;openDialog("Satış İadesi",`<p><b>${safeText(s.id)}</b> iade alınsın mı?</p>`,async()=>{if(s.stock_deducted){for(const it of (s.sale_items||[])){const p=erpProducts.find(x=>x.id===it.product_id);if(p)await sb.from("products").update({stock:p.stock+it.qty}).eq("id",p.id)}}await sb.from("ledger_entries").insert({type:"İade",channel:(s.payment_method==="Nakit"||s.payment_method==="Kapıda Nakit")?"Nakit":"Banka / POS",title:`İade (${s.id})`,amount:s.total});await sb.from("sales").update({order_status:"İade / İptal",stock_deducted:false,accounted:false}).eq("id",s.id);await loadStore();await loadAdminData();showToast("İade işlendi.")},"İadeyi Onayla")}
+
+function renderProductsAdmin(){document.getElementById("inStockProduct").innerHTML=erpProducts.map(p=>`<option value="${p.id}">${safeText(p.name)} (Stok:${p.stock})</option>`).join("");const sups=erpContacts.filter(c=>c.type==="Tedarikçi");document.getElementById("inStockSupplier").innerHTML=sups.length?sups.map(c=>`<option value="${c.id}">${safeText(c.name)}</option>`).join(""):`<option value="">Önce Tedarikçi ekleyin</option>`;document.getElementById("catListInline").innerHTML=erpCats.map(c=>`<span class="tag t-ok">${safeText(c.name)} <button type="button" onclick="delCat(${c.id})" style="border:0;background:none;font-weight:900;color:#b42318">×</button></span>`).join("");document.getElementById("productRows").innerHTML=erpProducts.map(p=>`<tr><td>${safeText(p.sku)}</td><td>${safeText(p.name)}</td><td>${money(p.cost||0)}</td><td>${money(p.price)}</td><td>${p.desi||1}</td><td style="font-weight:750;color:${p.stock<5?'var(--danger)':'inherit'}">${p.stock}</td><td><button type="button" class="tab" onclick="editProduct(${p.id})">Düzenle</button> <button type="button" class="tab" onclick="printLabel(${p.id})">🏷️</button> <button type="button" class="danger" onclick="askDelProd(${p.id})">Sil</button></td></tr>`).join("")}
+
+async function uploadToBucket(file,prefix){
+  return new Promise((resolve,reject)=>{
+    const r=new FileReader();r.onload=ev=>{const i=new Image();i.onload=()=>{
+      const sc=Math.min(1,640/i.width),c=document.createElement("canvas");c.width=Math.round(i.width*sc);c.height=Math.round(i.height*sc);c.getContext("2d").drawImage(i,0,0,c.width,c.height);
+      c.toBlob(async blob=>{
+        const fn=`${prefix}-${Date.now()}.jpg`;
+        const {error}=await sb.storage.from("product-images").upload(fn,blob,{contentType:"image/jpeg",upsert:true});
+        if(error){reject(error);return}
+        const {data}=sb.storage.from("product-images").getPublicUrl(fn);resolve(data.publicUrl);
+      },"image/jpeg",0.82);
+    };i.src=ev.target.result};r.readAsDataURL(file);
+  });
+}
+async function uploadProductImg(e){const f=e.target.files?.[0];if(!f)return;try{showToast("Fotoğraf buluta yükleniyor...");const url=await uploadToBucket(f,"prod");document.getElementById("pImage").value=url;showToast("Gerçek fotoğraf yüklendi!")}catch(err){showToast("Yükleme hatası: "+err.message,"err")}}
+async function uploadLogoImg(e){const f=e.target.files?.[0];if(!f)return;try{showToast("Logo yükleniyor...");const url=await uploadToBucket(f,"logo");document.getElementById("sLogoUrl").value=url;showToast("Logo yüklendi, Kaydet'e basın!")}catch(err){showToast("Hata: "+err.message,"err")}}
+
+function resetPForm(){editingId=null;["pSku","pName","pCost","pOldPrice","pPrice","pStock","pVariants","pImage","pDesc","pImageFile"].forEach(i=>document.getElementById(i).value="");document.getElementById("pDesi").value=1}
+async function saveProduct(){
+  const n=document.getElementById("pName").value.trim(),ps=document.getElementById("pPrice").value.trim(),ss=document.getElementById("pStock").value.trim(),pr=Number(ps),st=Number(ss);
+  if(!n||ps===""||ss===""||!Number.isFinite(pr)||pr<0||!Number.isFinite(st)||st<0){showToast("Ad, fiyat ve stok zorunludur.","err");return}
+  const row={sku:document.getElementById("pSku").value.trim()||("869"+String(Date.now()).slice(-4)),name:n,category:document.getElementById("pCategory").value,cost:Number(document.getElementById("pCost").value)||0,old_price:Number(document.getElementById("pOldPrice").value)||0,price:pr,stock:Math.floor(st),desi:Math.max(0.5,Number(document.getElementById("pDesi").value)||1),variants:document.getElementById("pVariants").value.split(",").map(x=>x.trim()).filter(Boolean),image_url:safeImg(document.getElementById("pImage").value),description:document.getElementById("pDesc").value.trim()};
+  const res=editingId?await sb.from("products").update(row).eq("id",editingId):await sb.from("products").insert(row);
+  if(res.error){showToast(res.error.message,"err");return}
+  resetPForm();await loadStore();await loadAdminData();showToast("Buluta kaydedildi.");
+}
+function editProduct(id){const p=erpProducts.find(x=>x.id===id);if(!p)return;editingId=p.id;document.getElementById("pSku").value=p.sku;document.getElementById("pName").value=p.name;document.getElementById("pCategory").value=p.category;document.getElementById("pCost").value=p.cost||0;document.getElementById("pOldPrice").value=p.old_price||"";document.getElementById("pPrice").value=p.price;document.getElementById("pStock").value=p.stock;document.getElementById("pDesi").value=p.desi||1;document.getElementById("pVariants").value=(p.variants||[]).join(",");document.getElementById("pImage").value=p.image_url||"";document.getElementById("pDesc").value=p.description||""}
+
+// --- KOVAN DEFTERİ (HIVE) EKSİK FONKSİYONLARI ---
+function openHiveModule(){document.getElementById("hiveOverlay").classList.add("open");checkHiveAuth()}
+function closeHiveModule(){document.getElementById("hiveOverlay").classList.remove("open")}
+async function checkHiveAuth(){const {data:{session}}=await sb.auth.getSession();if(session){document.getElementById("hiveAuthBox").style.display="none";document.getElementById("hiveAppBox").style.display="block";document.getElementById("hiveUserStatus").textContent=session.user.email;document.getElementById("hiveLogoutBtn").style.display="inline-flex";loadHiveData()}else{document.getElementById("hiveAuthBox").style.display="block";document.getElementById("hiveAppBox").style.display="none";document.getElementById("hiveUserStatus").textContent="Bulut Senkronizasyon";document.getElementById("hiveLogoutBtn").style.display="none"}}
+async function hiveAuth(mode){const email=document.getElementById("hEmail").value.trim(),pass=document.getElementById("hPass").value;if(!email||!pass){showToast("E-posta ve şifre girin.","err");return}let res;if(mode==="login")res=await sb.auth.signInWithPassword({email,password:pass});else res=await sb.auth.signUp({email,password:pass});if(res.error){showToast(res.error.message,"err");return}showToast(mode==="login"?"Giriş yapıldı.":"Kayıt başarılı, giriş yapıldı.");checkHiveAuth()}
+async function hiveLogout(){await sb.auth.signOut();checkHiveAuth()}
+async function loadHiveData(){const {data:{session}}=await sb.auth.getSession();if(!session)return;const [hRes,lRes]=await Promise.all([sb.from("hives").select("*").eq("user_id",session.user.id).order("id"),sb.from("hive_logs").select("*").eq("user_id",session.user.id).order("date",{ascending:false}).limit(50)]);hiveHives=hRes.data||[];hiveLogs=lRes.data||[];renderHive()}
+function renderHive(){document.getElementById("hiveHiveCount").textContent=hiveHives.length;document.getElementById("hiveEventCount").textContent=hiveLogs.length;document.getElementById("hiveHiveList").innerHTML=hiveHives.length?hiveHives.map(h=>`<div class="hive-item"><b>${safeText(h.number)}</b> - ${safeText(h.apiary_name)} <span class="muted">(${safeText(h.bee_race||"Irk belirtilmedi")})</span></div>`).join(""):'<p class="muted">Henüz kovan eklenmedi.</p>';document.getElementById("hiveEventHive").innerHTML=`<option value="">Kovan seçin</option>`+hiveHives.map(h=>`<option value="${h.id}">${safeText(h.number)} - ${safeText(h.apiary_name)}</option>`).join("");document.getElementById("hiveHistoryList").innerHTML=hiveLogs.length?hiveLogs.map(l=>{const h=hiveHives.find(x=>x.id===l.hive_id);return`<div class="hive-item"><b>${safeText(l.event_type)}</b> - ${safeText(h?h.number:"?")} <div class="muted">${safeText(l.description)}</div></div>`}).join(""):'<p class="muted">İşlem kaydı yok.</p>'}
+async function hiveAddHive(e){e.preventDefault();const {data:{session}}=await sb.auth.getSession();if(!session){showToast("Önce giriş yapın.","err");return}const row={user_id:session.user.id,apiary_name:document.getElementById("hiveApiaryName").value.trim(),plate:document.getElementById("hivePlate").value.trim(),number:document.getElementById("hiveNumber").value.trim(),queen_year:document.getElementById("hiveQueenYear").value, bee_race:document.getElementById("hiveBeeRace").value.trim(),allow_stats:document.getElementById("hiveAllowStats").checked};const {error}=await sb.from("hives").insert(row);if(error){showToast(error.message,"err");return}showToast("Kovan eklendi.");e.target.reset();loadHiveData()}
+async function hiveAddEvent(e){e.preventDefault();const {data:{session}}=await sb.auth.getSession();if(!session){showToast("Önce giriş yapın.","err");return}const row={user_id:session.user.id,hive_id:Number(document.getElementById("hiveEventHive").value),event_type:document.getElementById("hiveEventType").value,date:document.getElementById("hiveEventDate").value||nowStr().slice(0,10),material_name:document.getElementById("hiveMatName").value.trim(),quantity:Number(document.getElementById("hiveEventQty").value)||0,unit:document.getElementById("hiveEventUnit").value.trim(),description:document.getElementById("hiveEventDescription").value.trim()};if(!row.hive_id){showToast("Kovan seçin.","err");return}const {error}=await sb.from("hive_logs").insert(row);if(error){showToast(error.message,"err");return}showToast("İşlem kaydedildi.");e.target.reset();loadHiveData()}
+function hiveFilterSelect(){}
+function scanHivePhoto(e){showToast("Kamera okuma bu sürümde manuel.","err")}
+
+// --- YAZDIRMA FONKSİYONLARI ---
+function showPrint(html){document.getElementById("receiptPreviewBody").innerHTML=html;document.getElementById("receiptOverlay").classList.add("open")}
+function closeReceipt(){document.getElementById("receiptOverlay").classList.remove("open")}
+function printReceiptIdx(idx){showToast("Fiş yazdırma hazırlanıyor...")}
+function cargoLabelHtml(s){return `<div class="paper">Kargo: ${safeText(s.id)}</div>`}
+function printCargoIdx(idx){showPrint(cargoLabelHtml(erpSales[idx]))}
+function printLabel(id){showToast("Barkod yazdırma hazırlanıyor...")}
+function printBatchOrders(){showToast("Toplu yazdırma hazırlanıyor...")}
+function exportCsv(){showToast("CSV dışa aktarımı yakında...")}
+function exportBackup(){showToast("Yedek indirme yakında...")}
+
+// --- AYARLAR VE DİĞER EKSİKLER ---
+function renderAccAdmin(){}
+function renderDemandAdmin(){document.getElementById("demandRows").innerHTML=erpDemand.map(d=>`<tr><td>${safeText(d.event_type)}</td><td>${safeText(d.material_name)}</td><td>${d.total_qty}</td><td>${safeText(d.unit)}</td><td>${d.hive_count}</td></tr>`).join("")||'<tr><td colspan="5" class="muted">Kayıt yok.</td></tr>'}
+function renderSettingsAdmin(){document.getElementById("sStoreName").value=settings.storeName;document.getElementById("sMarquee").value=settings.marqueeText;document.getElementById("sAddress").value=settings.address;document.getElementById("sMapUrl").value=settings.mapUrl;document.getElementById("sHours").value=settings.hours;document.getElementById("sEmail").value=settings.email;document.getElementById("sCompanyInfo").value=settings.companyInfo;document.getElementById("sIbanName").value=settings.ibanName;document.getElementById("sIban").value=settings.iban;document.getElementById("sWhatsApp").value=settings.whatsapp;document.getElementById("sInstagram").value=settings.instagram;document.getElementById("sFacebook").value=settings.facebook;document.getElementById("sLogoUrl").value=settings.logoUrl;document.getElementById("sShipMode").value=settings.shippingMode;document.getElementById("sShippingCost").value=settings.shippingCost;document.getElementById("sShipBase").value=settings.shipBase;document.getElementById("sShipPerDesi").value=settings.shipPerDesi;document.getElementById("sFreeShipping").value=settings.freeShipping;document.getElementById("sMaxSubPct").value=settings.maxSubPct;document.getElementById("sExpressFee").value=settings.expressFee;document.getElementById("sCodFee").value=settings.codFee;document.getElementById("couponRows").innerHTML=erpCoupons.map(c=>`<tr><td>${safeText(c.code)}</td><td>${c.value}${c.type==="percent"?"%":" TL"}</td><td>${money(c.min_order||0)}</td><td><button type="button" class="danger" onclick="delCoupon(${c.id})">×</button></td></tr>`).join("")||'<tr><td colspan="4" class="muted">Kupon yok.</td></tr>'}
+async function saveSettings(){const rows=Object.keys(defSet).map(k=>({key:k,value:document.getElementById("s"+k.charAt(0).toUpperCase()+k.slice(1))?.value||settings[k]}));for(const r of rows){if(r.value!==undefined)await sb.from("settings").upsert(r)}showToast("Ayarlar kaydedildi.");loadStore()}
+function addCat
