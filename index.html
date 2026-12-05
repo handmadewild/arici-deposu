@@ -1,192 +1,209 @@
-function askDelProd(id){
-  openDialog("Sil","<p>Ürün pasifleştirilsin mi?</p>",async()=>{
-    await sb.from("products").update({active:false}).eq("id",id);
-    await loadStore();
-    await loadAdminData();
-    showToast("Ürün pasifleştirildi.");
-  },"Sil");
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arıcı Deposu | Arıcılığa Dair Her Şey</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --dark:#2b1d12;--green:#1c4b35;--orange:#c88a24;--orange-d:#9f6b14;
+  --gold:#f2a900;--bg:#faf8f3;--ink:#221c16;--muted:#6b6257;--line:#e7e1d5;
+  --danger:#d92d20;--ok:#15803d;--blue:#1d4ed8;
 }
-
-// --- EKSİK OLAN FONKSİYONLAR (Hataları Çözen Kısım) ---
-
-function fCat(index, scroll = false) {
-  if (index < 0) {
-    activeCat = "Tümü";
-  } else {
-    activeCat = categories[index] || "Tümü";
-  }
-  onlyFavs = false;
-  syncCats();
-  renderProducts();
-  if (scroll) {
-    document.getElementById("catSec").scrollIntoView({ behavior: "smooth" });
-  }
-}
-
-function openCart() {
-  document.getElementById("orderDoneBox").style.display = "none";
-  document.getElementById("cartOverlay").classList.add("open");
-  renderCart();
-  updateAddrPreview();
-}
-
-async function openAdmin() {
-  document.getElementById("adminOverlay").classList.add("open");
-  document.getElementById("loginErr").style.display = "none";
-  const { data: { session } } = await sb.auth.getSession();
-  if (session) {
-    const { data: isAdm } = await sb.rpc("is_admin");
-    if (isAdm) {
-      document.getElementById("loginArea").style.display = "none";
-      document.getElementById("adminArea").style.display = "block";
-      loadAdminData();
-      return;
-    }
-  }
-  document.getElementById("loginArea").style.display = "block";
-  document.getElementById("adminArea").style.display = "none";
-}
-
-function closeAdmin(){document.getElementById("adminOverlay").classList.remove("open")}
-
-async function loginAdmin(){
-  const errBox=document.getElementById("loginErr");
-  const email=document.getElementById("adminEmail").value.trim(),password=document.getElementById("adminPassword").value;
-  errBox.style.display="none";
-  const {error}=await sb.auth.signInWithPassword({email,password});
-  if(error){errBox.textContent="Giriş başarısız: "+error.message;errBox.style.display="block";showToast(error.message,"err");return}
-  const {data:isAdm,error:admErr}=await sb.rpc("is_admin");
-  if(admErr||!isAdm){await sb.auth.signOut();errBox.textContent="Bu hesabın yönetici yetkisi yok.";errBox.style.display="block";return}
-  document.getElementById("loginArea").style.display="none";document.getElementById("adminArea").style.display="block";
-  loadAdminData();showToast("Yönetim paneli açıldı.");
-}
-
-async function logoutAdmin(){await sb.auth.signOut();openAdmin()}
-
-function toggleAutoPrint(){settings.autoPrint=document.getElementById("autoPrintToggle").checked;try{localStorage.setItem("ad_autoprint",settings.autoPrint?"1":"0")}catch{}showToast(settings.autoPrint?"Oto-yazdırma AÇIK":"Oto-yazdırma KAPALI")}
-
-async function loadAdminData(){
-  const [p,s,l,c,cp,ct,dm]=await Promise.all([
-    sb.from("products").select("*").eq("active",true).order("id"),
-    sb.from("sales").select("*,sale_items(*)").order("created_at",{ascending:false}).limit(120),
-    sb.from("ledger_entries").select("*").order("id",{ascending:false}).limit(250),
-    sb.from("contacts").select("*").order("id",{ascending:false}),
-    sb.from("coupons").select("*"),
-    sb.from("categories").select("*").order("id"),
-    sb.rpc("get_demand_forecast")
-  ]);
-  erpProducts=(p.data||[]).map(x=>({...x,variants:Array.isArray(x.variants)?x.variants:[]}));
-  erpSales=s.data||[];erpLedger=l.data||[];erpContacts=c.data||[];erpCoupons=cp.data||[];erpCats=ct.data||[];erpDemand=dm.data||[];
-  renderAdmin();
-}
-
-function renderAdmin(){
-  document.getElementById("autoPrintToggle").checked=!!settings.autoPrint;
-  document.getElementById("pendingWebCount").textContent=erpSales.filter(s=>s.channel==="İnternet"&&s.order_status==="Bekliyor").length;
-  document.getElementById("posCat").innerHTML=`<option value="Tümü">Tüm Kategoriler</option>`+erpCats.map(c=>`<option>${safeText(c.name)}</option>`).join("");
-  document.getElementById("pCategory").innerHTML=erpCats.map(c=>`<option>${safeText(c.name)}</option>`).join("");
-  renderPosCatalog();renderPosTicket();renderOrders();renderProductsAdmin();renderAccAdmin();renderDemandAdmin();renderSettingsAdmin();
-}
-
-// --- EKSİK KALAN DİĞER FONKSİYONLAR ---
-function renderPosCatalog(){const q=document.getElementById("posSearch").value.trim().toLocaleLowerCase("tr-TR"),cat=document.getElementById("posCat").value||"Tümü";document.getElementById("posCatalog").innerHTML=erpProducts.filter(p=>(cat==="Tümü"||p.category===cat)&&(`${p.name} ${p.sku}`).toLocaleLowerCase("tr-TR").includes(q)).map(p=>`<button type="button" class="pitem" onclick="addPosItem(${p.id})" ${p.stock<=0?"disabled":""}><img src="${prodImg(p)}" alt=""><b style="font-size:11.5px">${safeText(p.name)}</b><div style="display:flex;justify-content:space-between;width:100%;font-size:11px;margin-top:auto"><span style="color:#9b5600;font-weight:800">${money(p.price)}</span><span>Stok:${p.stock}</span></div></button>`).join("");const sel=document.getElementById("posCustomer"),cur=sel.value;sel.innerHTML=`<option value="">Perakende</option>`+erpContacts.filter(c=>c.type==="Müşteri").map(c=>`<option value="${c.id}">${safeText(c.name)} (${money(c.balance)})</option>`).join("");sel.value=cur}
-function addPosItem(id){const p=erpProducts.find(x=>x.id===id);if(!p||p.stock<=0)return;const r=posCart.find(x=>x.id===id);if((r?r.qty:0)+1>p.stock){showToast("Stok yetersiz.","err");return}if(r)r.qty++;else posCart.push({id,qty:1});renderPosTicket()}
-function chgPos(id,d){const r=posCart.find(x=>x.id===id),p=erpProducts.find(x=>x.id===id);if(!r)return;r.qty+=d;if(r.qty<=0)posCart=posCart.filter(x=>x.id!==id);else if(p&&r.qty>p.stock)r.qty=p.stock;renderPosTicket()}
-function togglePosSplit(){document.getElementById("posSplitBox").style.display=document.getElementById("posPayMethod").value==="Parçalı"?"block":"none";updateSplitRem()}
-function updateSplitRem(){let sub=0;posCart.forEach(c=>{const p=erpProducts.find(x=>x.id===c.id);if(p)sub+=Number(p.price)*c.qty});const tot=Math.max(0,sub-Math.min(sub,Math.max(0,Number(document.getElementById("posDiscount").value)||0)));document.getElementById("splitTarget").textContent=money(tot);const sum=(Number(document.getElementById("spCash").value)||0)+(Number(document.getElementById("spCard").value)||0)+(Number(document.getElementById("spBank").value)||0)+(Number(document.getElementById("spCredit").value)||0),df=tot-sum,el=document.getElementById("splitRemInfo");el.textContent=Math.abs(df)<0.01?"✅ Eşleşti.":(df>0?`Kalan: ${money(df)}`:`Fazla: ${money(-df)}`);el.style.color=Math.abs(df)<0.01?"var(--ok)":"var(--danger)"}
-function renderPosTicket(){let sub=0;const res=posCart.map(c=>{const p=erpProducts.find(x=>x.id===c.id);if(!p)return null;sub+=Number(p.price)*c.qty;return{...p,qty:c.qty}}).filter(Boolean);const disc=Math.min(sub,Math.max(0,Number(document.getElementById("posDiscount").value)||0)),tot=Math.max(0,sub-disc);document.getElementById("posLines").innerHTML=res.length?res.map(i=>`<div class="crow" style="padding:5px 0"><div><b style="font-size:12.5px">${safeText(i.name)}</b><div class="muted">${money(i.price)} × ${i.qty}</div></div><div class="qty"><button type="button" onclick="chgPos(${i.id},-1)">−</button><b>${i.qty}</b><button type="button" onclick="chgPos(${i.id},1)">+</button></div></div>`).join(""):'<p class="muted">Soldan ürün seçin.</p>';document.getElementById("posSubtotal").textContent=money(sub);document.getElementById("posTotal").textContent=money(tot);updateSplitRem()}
-
-async function completePosSale(doPrint){
-  if(!posCart.length){showToast("Fiş boş.","err");return}
-  const pm=document.getElementById("posPayMethod").value,cid=document.getElementById("posCustomer").value?Number(document.getElementById("posCustomer").value):null;
-  let sub=0,cost=0;const items=[];
-  for(const c of posCart){const p=erpProducts.find(x=>x.id===c.id);if(!p||p.stock<c.qty){showToast("Stok yetersiz.","err");return}sub+=Number(p.price)*c.qty;cost+=Number(p.cost||0)*c.qty;items.push({p,qty:c.qty})}
-  const disc=Math.min(sub,Math.max(0,Number(document.getElementById("posDiscount").value)||0)),tot=sub-disc;
-  let cash=0,card=0,bank=0,credit=0;
-  if(pm==="Parçalı"){cash=Number(document.getElementById("spCash").value)||0;card=Number(document.getElementById("spCard").value)||0;bank=Number(document.getElementById("spBank").value)||0;credit=Number(document.getElementById("spCredit").value)||0;if(Math.abs((cash+card+bank+credit)-tot)>0.01){showToast("Parçalı toplam eşit olmalı!","err");return}if(credit>0&&!cid){showToast("Veresiye için müşteri seçin!","err");return}}
-  else if(pm==="Veresiye"){if(!cid){showToast("Veresiye için müşteri seçin!","err");return}credit=tot}
-  else if(pm==="Nakit")cash=tot;else bank=tot;
-
-  const cust=cid?erpContacts.find(c=>c.id===cid):null,sid="POS-"+String(Date.now()).slice(-6);
-  const {error:sErr}=await sb.from("sales").insert({id:sid,channel:"Dükkan",customer_id:cid,customer_name:cust?cust.name:"Perakende Müşteri",customer_phone:cust?cust.phone:"",subtotal:sub,discount:disc,total:tot,total_cost:cost,profit:tot-cost,payment_method:pm,payment_status:pm==="Veresiye"?"Veresiye":"Ödendi",order_status:"Tamamlandı",stock_deducted:true,accounted:true,note:document.getElementById("posNote").value.trim()});
-  if(sErr){showToast(sErr.message,"err");return}
-  await sb.from("sale_items").insert(items.map(x=>({sale_id:sid,product_id:x.p.id,product_name:x.p.name,qty:x.qty,unit_price:x.p.price,unit_cost:x.p.cost||0,vat_rate:x.p.vat||20})));
-  for(const x of items)await sb.from("products").update({stock:x.p.stock-x.qty}).eq("id",x.p.id);
-  const led=[];if(cash>0)led.push({type:"Gelir",channel:"Nakit",title:`Dükkan (${sid}) - Nakit`,amount:cash});if(card+bank>0)led.push({type:"Gelir",channel:"Banka / POS",title:`Dükkan (${sid}) - Kart/Havale`,amount:card+bank});
-  if(led.length)await sb.from("ledger_entries").insert(led);
-  if(credit>0&&cust)await sb.from("contacts").update({balance:Number(cust.balance||0)+credit}).eq("id",cust.id);
-  posCart=[];["posDiscount","posNote","spCash","spCard","spBank","spCredit"].forEach(i=>document.getElementById(i).value="");
-  await loadStore();await loadAdminData();showToast(`Satış kaydedildi (${sid}).`);if(doPrint)printReceiptIdx(0);
-}
-
-function renderOrders(){document.getElementById("ordersRows").innerHTML=erpSales.map((s,idx)=>`<tr><td><b>${safeText(s.id)}</b><div class="muted">${safeText(String(s.created_at).slice(0,16).replace("T"," "))} ${s.printed?"🖨️":""}</div></td><td><span class="tag ${s.channel==='Dükkan'?'t-ok':'t-blue'}">${safeText(s.channel)}</span></td><td><b>${safeText(s.customer_name)}</b><div class="muted">${safeText(s.customer_phone||"")}</div></td><td>${safeText(s.payment_method)}</td><td><span class="tag ${s.order_status==='Tamamlandı'?'t-ok':(s.order_status.includes('İptal')?'t-err':'t-warn')}">${safeText(s.order_status)}</span> ${s.tracking_no?`<code>${safeText(s.tracking_no)}</code>`:""}</td><td><b>${money(s.total)}</b></td><td>${s.channel==="İnternet"?`<button type="button" class="btn-blue" onclick="printCargoIdx(${idx})">📦 Kargo</button> `:""}${s.channel==="İnternet"&&!s.accounted&&!s.order_status.includes("İptal")?`<button type="button" class="btn-ok" onclick="approveWeb(${idx})">Ödeme Alındı / Onayla</button> `:""}${s.channel==="İnternet"?`<button type="button" class="tab" onclick="openTrackDlg(${idx})">🚚</button> `:""}<button type="button" class="tab" onclick="printReceiptIdx(${idx})">🖨️</button>${s.accounted&&!s.order_status.includes("İptal")?` <button type="button" class="danger" onclick="askRefund(${idx})">İade</button>`:""}</td></tr>`).join("")||'<tr><td colspan="7" class="muted">Kayıt yok.</td></tr>'}
-async function approveWeb(idx){
-  const s=erpSales[idx];if(!s||s.accounted)return;
-  for(const it of (s.sale_items||[])){const p=erpProducts.find(x=>x.id===it.product_id);if(!p||p.stock<it.qty){showToast("Stok yetersiz.","err");return}}
-  for(const it of (s.sale_items||[])){const p=erpProducts.find(x=>x.id===it.product_id);await sb.from("products").update({stock:p.stock-it.qty}).eq("id",p.id)}
-  await sb.from("sales").update({stock_deducted:true,accounted:true,payment_status:"Ödendi",order_status:s.order_status==="Bekliyor"?"Hazırlanıyor":s.order_status}).eq("id",s.id);
-  await sb.from("ledger_entries").insert({type:"Gelir",channel:s.payment_method==="Kapıda Nakit"?"Nakit":"Banka / POS",title:`İnternet (${s.id})`,amount:s.total});
-  await loadStore();await loadAdminData();showToast("Onaylandı.");if(settings.autoPrint){beepNotify();showPrint(cargoLabelHtml(s))}
-}
-function openTrackDlg(idx){const s=erpSales[idx];if(!s)return;openDialog("Kargo Takip",`<div class="fgrid" style="margin:0"><input id="dfFirm" value="${safeText(s.cargo_firm||"Yurtiçi Kargo")}"><input id="dfTrack" placeholder="Takip No" value="${safeText(s.tracking_no||"")}"></div>`,async()=>{const tn=document.getElementById("dfTrack").value.trim();await sb.from("sales").update({cargo_firm:document.getElementById("dfFirm").value.trim(),tracking_no:tn,order_status:tn?"Kargoda":s.order_status}).eq("id",s.id);await loadAdminData();showToast("Güncellendi.")})}
-function askRefund(idx){const s=erpSales[idx];if(!s||!s.accounted)return;openDialog("Satış İadesi",`<p><b>${safeText(s.id)}</b> iade alınsın mı?</p>`,async()=>{if(s.stock_deducted){for(const it of (s.sale_items||[])){const p=erpProducts.find(x=>x.id===it.product_id);if(p)await sb.from("products").update({stock:p.stock+it.qty}).eq("id",p.id)}}await sb.from("ledger_entries").insert({type:"İade",channel:(s.payment_method==="Nakit"||s.payment_method==="Kapıda Nakit")?"Nakit":"Banka / POS",title:`İade (${s.id})`,amount:s.total});await sb.from("sales").update({order_status:"İade / İptal",stock_deducted:false,accounted:false}).eq("id",s.id);await loadStore();await loadAdminData();showToast("İade işlendi.")},"İadeyi Onayla")}
-
-function renderProductsAdmin(){document.getElementById("inStockProduct").innerHTML=erpProducts.map(p=>`<option value="${p.id}">${safeText(p.name)} (Stok:${p.stock})</option>`).join("");const sups=erpContacts.filter(c=>c.type==="Tedarikçi");document.getElementById("inStockSupplier").innerHTML=sups.length?sups.map(c=>`<option value="${c.id}">${safeText(c.name)}</option>`).join(""):`<option value="">Önce Tedarikçi ekleyin</option>`;document.getElementById("catListInline").innerHTML=erpCats.map(c=>`<span class="tag t-ok">${safeText(c.name)} <button type="button" onclick="delCat(${c.id})" style="border:0;background:none;font-weight:900;color:#b42318">×</button></span>`).join("");document.getElementById("productRows").innerHTML=erpProducts.map(p=>`<tr><td>${safeText(p.sku)}</td><td>${safeText(p.name)}</td><td>${money(p.cost||0)}</td><td>${money(p.price)}</td><td>${p.desi||1}</td><td style="font-weight:750;color:${p.stock<5?'var(--danger)':'inherit'}">${p.stock}</td><td><button type="button" class="tab" onclick="editProduct(${p.id})">Düzenle</button> <button type="button" class="tab" onclick="printLabel(${p.id})">🏷️</button> <button type="button" class="danger" onclick="askDelProd(${p.id})">Sil</button></td></tr>`).join("")}
-
-async function uploadToBucket(file,prefix){
-  return new Promise((resolve,reject)=>{
-    const r=new FileReader();r.onload=ev=>{const i=new Image();i.onload=()=>{
-      const sc=Math.min(1,640/i.width),c=document.createElement("canvas");c.width=Math.round(i.width*sc);c.height=Math.round(i.height*sc);c.getContext("2d").drawImage(i,0,0,c.width,c.height);
-      c.toBlob(async blob=>{
-        const fn=`${prefix}-${Date.now()}.jpg`;
-        const {error}=await sb.storage.from("product-images").upload(fn,blob,{contentType:"image/jpeg",upsert:true});
-        if(error){reject(error);return}
-        const {data}=sb.storage.from("product-images").getPublicUrl(fn);resolve(data.publicUrl);
-      },"image/jpeg",0.82);
-    };i.src=ev.target.result};r.readAsDataURL(file);
-  });
-}
-async function uploadProductImg(e){const f=e.target.files?.[0];if(!f)return;try{showToast("Fotoğraf buluta yükleniyor...");const url=await uploadToBucket(f,"prod");document.getElementById("pImage").value=url;showToast("Gerçek fotoğraf yüklendi!")}catch(err){showToast("Yükleme hatası: "+err.message,"err")}}
-async function uploadLogoImg(e){const f=e.target.files?.[0];if(!f)return;try{showToast("Logo yükleniyor...");const url=await uploadToBucket(f,"logo");document.getElementById("sLogoUrl").value=url;showToast("Logo yüklendi, Kaydet'e basın!")}catch(err){showToast("Hata: "+err.message,"err")}}
-
-function resetPForm(){editingId=null;["pSku","pName","pCost","pOldPrice","pPrice","pStock","pVariants","pImage","pDesc","pImageFile"].forEach(i=>document.getElementById(i).value="");document.getElementById("pDesi").value=1}
-async function saveProduct(){
-  const n=document.getElementById("pName").value.trim(),ps=document.getElementById("pPrice").value.trim(),ss=document.getElementById("pStock").value.trim(),pr=Number(ps),st=Number(ss);
-  if(!n||ps===""||ss===""||!Number.isFinite(pr)||pr<0||!Number.isFinite(st)||st<0){showToast("Ad, fiyat ve stok zorunludur.","err");return}
-  const row={sku:document.getElementById("pSku").value.trim()||("869"+String(Date.now()).slice(-4)),name:n,category:document.getElementById("pCategory").value,cost:Number(document.getElementById("pCost").value)||0,old_price:Number(document.getElementById("pOldPrice").value)||0,price:pr,stock:Math.floor(st),desi:Math.max(0.5,Number(document.getElementById("pDesi").value)||1),variants:document.getElementById("pVariants").value.split(",").map(x=>x.trim()).filter(Boolean),image_url:safeImg(document.getElementById("pImage").value),description:document.getElementById("pDesc").value.trim()};
-  const res=editingId?await sb.from("products").update(row).eq("id",editingId):await sb.from("products").insert(row);
-  if(res.error){showToast(res.error.message,"err");return}
-  resetPForm();await loadStore();await loadAdminData();showToast("Buluta kaydedildi.");
-}
-function editProduct(id){const p=erpProducts.find(x=>x.id===id);if(!p)return;editingId=p.id;document.getElementById("pSku").value=p.sku;document.getElementById("pName").value=p.name;document.getElementById("pCategory").value=p.category;document.getElementById("pCost").value=p.cost||0;document.getElementById("pOldPrice").value=p.old_price||"";document.getElementById("pPrice").value=p.price;document.getElementById("pStock").value=p.stock;document.getElementById("pDesi").value=p.desi||1;document.getElementById("pVariants").value=(p.variants||[]).join(",");document.getElementById("pImage").value=p.image_url||"";document.getElementById("pDesc").value=p.description||""}
-
-// --- KOVAN DEFTERİ (HIVE) EKSİK FONKSİYONLARI ---
-function openHiveModule(){document.getElementById("hiveOverlay").classList.add("open");checkHiveAuth()}
-function closeHiveModule(){document.getElementById("hiveOverlay").classList.remove("open")}
-async function checkHiveAuth(){const {data:{session}}=await sb.auth.getSession();if(session){document.getElementById("hiveAuthBox").style.display="none";document.getElementById("hiveAppBox").style.display="block";document.getElementById("hiveUserStatus").textContent=session.user.email;document.getElementById("hiveLogoutBtn").style.display="inline-flex";loadHiveData()}else{document.getElementById("hiveAuthBox").style.display="block";document.getElementById("hiveAppBox").style.display="none";document.getElementById("hiveUserStatus").textContent="Bulut Senkronizasyon";document.getElementById("hiveLogoutBtn").style.display="none"}}
-async function hiveAuth(mode){const email=document.getElementById("hEmail").value.trim(),pass=document.getElementById("hPass").value;if(!email||!pass){showToast("E-posta ve şifre girin.","err");return}let res;if(mode==="login")res=await sb.auth.signInWithPassword({email,password:pass});else res=await sb.auth.signUp({email,password:pass});if(res.error){showToast(res.error.message,"err");return}showToast(mode==="login"?"Giriş yapıldı.":"Kayıt başarılı, giriş yapıldı.");checkHiveAuth()}
-async function hiveLogout(){await sb.auth.signOut();checkHiveAuth()}
-async function loadHiveData(){const {data:{session}}=await sb.auth.getSession();if(!session)return;const [hRes,lRes]=await Promise.all([sb.from("hives").select("*").eq("user_id",session.user.id).order("id"),sb.from("hive_logs").select("*").eq("user_id",session.user.id).order("date",{ascending:false}).limit(50)]);hiveHives=hRes.data||[];hiveLogs=lRes.data||[];renderHive()}
-function renderHive(){document.getElementById("hiveHiveCount").textContent=hiveHives.length;document.getElementById("hiveEventCount").textContent=hiveLogs.length;document.getElementById("hiveHiveList").innerHTML=hiveHives.length?hiveHives.map(h=>`<div class="hive-item"><b>${safeText(h.number)}</b> - ${safeText(h.apiary_name)} <span class="muted">(${safeText(h.bee_race||"Irk belirtilmedi")})</span></div>`).join(""):'<p class="muted">Henüz kovan eklenmedi.</p>';document.getElementById("hiveEventHive").innerHTML=`<option value="">Kovan seçin</option>`+hiveHives.map(h=>`<option value="${h.id}">${safeText(h.number)} - ${safeText(h.apiary_name)}</option>`).join("");document.getElementById("hiveHistoryList").innerHTML=hiveLogs.length?hiveLogs.map(l=>{const h=hiveHives.find(x=>x.id===l.hive_id);return`<div class="hive-item"><b>${safeText(l.event_type)}</b> - ${safeText(h?h.number:"?")} <div class="muted">${safeText(l.description)}</div></div>`}).join(""):'<p class="muted">İşlem kaydı yok.</p>'}
-async function hiveAddHive(e){e.preventDefault();const {data:{session}}=await sb.auth.getSession();if(!session){showToast("Önce giriş yapın.","err");return}const row={user_id:session.user.id,apiary_name:document.getElementById("hiveApiaryName").value.trim(),plate:document.getElementById("hivePlate").value.trim(),number:document.getElementById("hiveNumber").value.trim(),queen_year:document.getElementById("hiveQueenYear").value, bee_race:document.getElementById("hiveBeeRace").value.trim(),allow_stats:document.getElementById("hiveAllowStats").checked};const {error}=await sb.from("hives").insert(row);if(error){showToast(error.message,"err");return}showToast("Kovan eklendi.");e.target.reset();loadHiveData()}
-async function hiveAddEvent(e){e.preventDefault();const {data:{session}}=await sb.auth.getSession();if(!session){showToast("Önce giriş yapın.","err");return}const row={user_id:session.user.id,hive_id:Number(document.getElementById("hiveEventHive").value),event_type:document.getElementById("hiveEventType").value,date:document.getElementById("hiveEventDate").value||nowStr().slice(0,10),material_name:document.getElementById("hiveMatName").value.trim(),quantity:Number(document.getElementById("hiveEventQty").value)||0,unit:document.getElementById("hiveEventUnit").value.trim(),description:document.getElementById("hiveEventDescription").value.trim()};if(!row.hive_id){showToast("Kovan seçin.","err");return}const {error}=await sb.from("hive_logs").insert(row);if(error){showToast(error.message,"err");return}showToast("İşlem kaydedildi.");e.target.reset();loadHiveData()}
-function hiveFilterSelect(){}
-function scanHivePhoto(e){showToast("Kamera okuma bu sürümde manuel.","err")}
-
-// --- YAZDIRMA FONKSİYONLARI ---
-function showPrint(html){document.getElementById("receiptPreviewBody").innerHTML=html;document.getElementById("receiptOverlay").classList.add("open")}
-function closeReceipt(){document.getElementById("receiptOverlay").classList.remove("open")}
-function printReceiptIdx(idx){showToast("Fiş yazdırma hazırlanıyor...")}
-function cargoLabelHtml(s){return `<div class="paper">Kargo: ${safeText(s.id)}</div>`}
-function printCargoIdx(idx){showPrint(cargoLabelHtml(erpSales[idx]))}
-function printLabel(id){showToast("Barkod yazdırma hazırlanıyor...")}
-function printBatchOrders(){showToast("Toplu yazdırma hazırlanıyor...")}
-function exportCsv(){showToast("CSV dışa aktarımı yakında...")}
-function exportBackup(){showToast("Yedek indirme yakında...")}
-
-// --- AYARLAR VE DİĞER EKSİKLER ---
-function renderAccAdmin(){}
-function renderDemandAdmin(){document.getElementById("demandRows").innerHTML=erpDemand.map(d=>`<tr><td>${safeText(d.event_type)}</td><td>${safeText(d.material_name)}</td><td>${d.total_qty}</td><td>${safeText(d.unit)}</td><td>${d.hive_count}</td></tr>`).join("")||'<tr><td colspan="5" class="muted">Kayıt yok.</td></tr>'}
-function renderSettingsAdmin(){document.getElementById("sStoreName").value=settings.storeName;document.getElementById("sMarquee").value=settings.marqueeText;document.getElementById("sAddress").value=settings.address;document.getElementById("sMapUrl").value=settings.mapUrl;document.getElementById("sHours").value=settings.hours;document.getElementById("sEmail").value=settings.email;document.getElementById("sCompanyInfo").value=settings.companyInfo;document.getElementById("sIbanName").value=settings.ibanName;document.getElementById("sIban").value=settings.iban;document.getElementById("sWhatsApp").value=settings.whatsapp;document.getElementById("sInstagram").value=settings.instagram;document.getElementById("sFacebook").value=settings.facebook;document.getElementById("sLogoUrl").value=settings.logoUrl;document.getElementById("sShipMode").value=settings.shippingMode;document.getElementById("sShippingCost").value=settings.shippingCost;document.getElementById("sShipBase").value=settings.shipBase;document.getElementById("sShipPerDesi").value=settings.shipPerDesi;document.getElementById("sFreeShipping").value=settings.freeShipping;document.getElementById("sMaxSubPct").value=settings.maxSubPct;document.getElementById("sExpressFee").value=settings.expressFee;document.getElementById("sCodFee").value=settings.codFee;document.getElementById("couponRows").innerHTML=erpCoupons.map(c=>`<tr><td>${safeText(c.code)}</td><td>${c.value}${c.type==="percent"?"%":" TL"}</td><td>${money(c.min_order||0)}</td><td><button type="button" class="danger" onclick="delCoupon(${c.id})">×</button></td></tr>`).join("")||'<tr><td colspan="4" class="muted">Kupon yok.</td></tr>'}
-async function saveSettings(){const rows=Object.keys(defSet).map(k=>({key:k,value:document.getElementById("s"+k.charAt(0).toUpperCase()+k.slice(1))?.value||settings[k]}));for(const r of rows){if(r.value!==undefined)await sb.from("settings").upsert(r)}showToast("Ayarlar kaydedildi.");loadStore()}
-function addCat
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.marquee{background:var(--dark);color:#fdf8ec;overflow:hidden;white-space:nowrap;font-size:12.5px;font-weight:700;border-bottom:2px solid var(--orange)}
+.marquee-in{display:inline-block;padding:6px 0 6px 100%;animation:marq 28s linear infinite}
+.marquee:hover .marquee-in{animation-play-state:paused}
+@keyframes marq{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+header{position:sticky;top:0;z-index:25;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 10px #0001}
+.hi{max-width:1260px;margin:0 auto;padding:9px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;white-space:nowrap}
+.brand-logo{height:50px;width:auto;max-width:145px;object-fit:contain;border-radius:8px;display:block}
+.search-box{flex:1;min-width:200px;display:flex;border:1.5px solid #d6cfc2;border-radius:8px;overflow:hidden;background:#fbfaf7}
+.search-box input{flex:1;border:0;background:transparent;padding:8px 11px;outline:none;min-width:90px}
+.search-box select{border:0;border-left:1px solid var(--line);background:#fff;padding:0 8px;font-size:12.5px;color:var(--muted);max-width:135px}
+.search-box button{border:0;background:var(--orange);color:#fff;padding:0 13px;font-weight:700}
+.h-info{display:flex;gap:12px;font-size:12px;color:var(--muted)}
+.h-info b{display:block;color:var(--ink);font-size:12px}
+.h-acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.bh{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 10px;font-weight:700;font-size:12.5px;display:inline-flex;align-items:center;gap:4px}
+.bcart{background:var(--dark);color:#fff;border-color:var(--dark)}
+.sub-nav{background:linear-gradient(90deg,#a6721c,#d49b35);color:#fff}
+.sub-nav-in{max-width:1260px;margin:0 auto;padding:0 16px;display:flex;gap:4px;overflow:auto}
+.slink{white-space:nowrap;border:0;background:transparent;color:#fff;padding:8px 11px;font-weight:700;font-size:13px}
+.slink:hover,.slink.active{background:#0002}
+.hero{background:linear-gradient(115deg,#2b1d12,#1c4b35 55%,#b87d1e);color:#fff;padding:24px 16px}
+.hero-in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:1.3fr .7fr;gap:18px;align-items:center}
+.hero h1{margin:0 0 8px;font-size:clamp(21px,3.5vw,34px);line-height:1.15;text-transform:uppercase}
+.hero h1 span{color:#ffd043}
+.hbadge{display:inline-block;background:#ffffff20;border:1px solid #ffffff38;padding:3px 9px;border-radius:6px;font-size:12px;font-weight:700;margin:2px}
+.cta{background:#ffd043;color:#111;border:0;border-radius:8px;padding:10px 18px;font-weight:800;text-decoration:none;display:inline-block;margin-top:8px}
+.hero-promos{max-width:1240px;margin:-16px auto 18px;padding:0 16px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;position:relative;z-index:5}
+.pbox{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 5px 14px #0001;text-align:left}
+.pbox:hover{border-color:var(--orange)}
+.wrap{max-width:1260px;margin:0 auto;padding:0 16px}
+.cat-mosaic{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin-bottom:22px}
+.mcard{position:relative;border-radius:9px;overflow:hidden;border:1px solid var(--line);background:#fff;height:105px;padding:0}
+.mcard img{width:100%;height:100%;object-fit:cover;display:block}
+.mcard span{position:absolute;left:5px;right:5px;bottom:5px;background:#ffffffeb;color:#111;padding:3px 5px;border-radius:5px;font-size:11px;font-weight:800;line-height:1.2}
+.mcard:hover{outline:2px solid var(--orange)}
+.shop-layout{display:grid;grid-template-columns:230px 1fr;gap:16px;align-items:start}
+.sidebar{background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px;position:sticky;top:118px}
+.sidebar h4{margin:0 0 8px;font-size:14px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.side-cat{width:100%;text-align:left;border:0;background:transparent;padding:5px 7px;border-radius:6px;font-size:12.5px;display:flex;justify-content:space-between}
+.side-cat:hover,.side-cat.active{background:#fdf3df;color:var(--orange-d);font-weight:750}
+.tb{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;background:#fff;border:1px solid var(--line);padding:9px 12px;border-radius:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:13px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.card:hover{box-shadow:0 6px 18px #0001;border-color:#cbbba0}
+.photo{position:relative;height:165px;background:#f7f5ef;display:grid;place-items:center;overflow:hidden;cursor:pointer}
+.photo img{width:100%;height:100%;object-fit:cover}
+.disc-badge{position:absolute;top:7px;left:7px;background:var(--danger);color:#fff;padding:2px 6px;border-radius:5px;font-size:11px;font-weight:800}
+.bulk-badge{position:absolute;bottom:7px;left:7px;background:var(--orange);color:#fff;padding:2px 6px;border-radius:5px;font-size:10px;font-weight:800}
+.fav-btn{position:absolute;top:7px;right:7px;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:#ffffffeb;display:grid;place-items:center}
+.det{padding:11px;display:flex;flex-direction:column;flex:1}
+.det h3{font-size:14px;margin:3px 0;cursor:pointer;line-height:1.3}
+.det p{font-size:12px;color:var(--muted);margin:0 0 8px;flex:1}
+.old-p{text-decoration:line-through;color:#888;font-size:12px;margin-right:5px}
+.price{font-size:17px;font-weight:850;color:var(--danger)}
+.var-sel{width:100%;margin-top:6px;padding:6px 8px;border:1px solid #d6cfc2;border-radius:6px;background:#faf8f3;font-size:12.5px;font-weight:650}
+.add{width:100%;border:0;border-radius:7px;padding:8px;background:var(--dark);color:#fff;font-weight:750;margin-top:7px}
+.add:hover:not(:disabled){background:var(--orange)}
+.add:disabled{background:#ccc;cursor:not-allowed}
+.wa-float{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:30;background:#159447;color:#fff;text-decoration:none;padding:11px 7px;border-radius:8px 0 0 8px;writing-mode:vertical-rl;font-weight:800;font-size:12px;box-shadow:-2px 2px 10px #0003}
+.loc-box{margin:28px auto 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;grid-template-columns:1fr 1.1fr;gap:16px;align-items:center}
+.map-frame{width:100%;height:210px;border:1px solid var(--line);border-radius:10px;background:#f4efe4}
+footer{margin-top:32px;background:var(--dark);color:#ebe4d7;padding:28px 16px 16px}
+.fg{max-width:1240px;margin:0 auto 14px;display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:14px}
+.fg h4{margin:0 0 6px;color:#ffd043;font-size:13px}
+.fg a,.fg p{display:block;color:#dfd7c8;text-decoration:none;font-size:12.5px;margin:3px 0}
+.overlay{display:none;position:fixed;inset:0;background:#0009;z-index:40;justify-content:flex-end}
+.overlay.open{display:flex}
+.drawer{background:#fff;width:min(480px,100%);height:100%;padding:14px;display:flex;flex-direction:column}
+.dhead{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:8px}
+.close{border:0;background:none;font-size:26px;line-height:1}
+.clist{flex:1;min-height:0;overflow:auto;padding:5px 0}
+.crow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.qty{display:flex;align-items:center;gap:5px}
+.qty button{width:25px;height:25px;border:1px solid var(--line);background:#f5f6f3;border-radius:5px;font-weight:700}
+.box{background:#f9f8f4;border:1px solid var(--line);border-radius:9px;padding:9px;margin-top:7px}
+.box h4{margin:0 0 5px;font-size:12.5px;color:var(--dark)}
+.box input,.box select,.box textarea{width:100%;padding:7px 8px;border:1px solid #d6cfc2;border-radius:6px;margin-bottom:5px;font-size:12.5px;background:#fff}
+.addr-tabs{display:flex;gap:4px;margin-bottom:7px}
+.addr-tab{flex:1;border:1px solid #d6cfc2;background:#fff;border-radius:6px;padding:5px 4px;font-size:11.5px;font-weight:700}
+.addr-tab.active{background:var(--dark);color:#ffd043}
+.addr-pane{display:none}.addr-pane.active{display:block}
+.addr-2col{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.addr-prev{background:#eef4ef;border:1px dashed #9cb3a1;border-radius:6px;padding:5px 7px;font-size:11.5px;margin-bottom:6px;color:#1b3324}
+.iban{background:#fff9e6;border:1px solid #ebd089;border-radius:6px;padding:6px;font-size:12px;margin-bottom:6px}
+.prog{background:#e5ebe3;border-radius:8px;height:7px;overflow:hidden;margin:4px 0}
+.prog>div{background:var(--ok);height:100%}
+.err{display:none;background:#fee2e2;border:1px solid #fca5a5;color:#991b1b;padding:7px;border-radius:7px;font-size:12px;margin-top:5px}
+.cfoot{border-top:1px solid var(--line);padding-top:8px}
+.sline{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:2px}
+.tot{display:flex;justify-content:space-between;font-weight:850;font-size:16.5px;margin:4px 0}
+.wide{width:100%;padding:9px;border:0;border-radius:8px;color:#fff;font-weight:800;margin:2px 0}
+.wa{background:#159447}.ig{background:#c52d69}
+.admin-overlay,.modal-overlay{display:none;position:fixed;inset:0;background:#000a;z-index:50;align-items:center;justify-content:center;padding:10px}
+.admin-overlay.open,.modal-overlay.open{display:flex}
+.admin{background:#fff;border-radius:14px;width:min(1150px,100%);max-height:94vh;display:flex;flex-direction:column;overflow:hidden}
+.ahead{background:var(--dark);color:#fff;padding:11px 15px;display:flex;justify-content:space-between;align-items:center}
+.abody{padding:13px;overflow:auto;flex:1}
+.mbox{background:#fff;border-radius:12px;width:min(540px,100%);max-height:92vh;overflow:auto}
+.dphoto{height:200px;background:#f4efe4;display:grid;place-items:center;overflow:hidden}
+.dphoto img{width:100%;height:100%;object-fit:contain}
+.vpills{display:flex;gap:5px;flex-wrap:wrap;margin:5px 0}
+.vpill{border:1px solid #cbd5cc;background:#fff;border-radius:6px;padding:4px 10px;font-size:12px;font-weight:650}
+.vpill.active{background:var(--dark);color:#ffd043}
+.tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.tab{border:1px solid var(--line);background:#f5f4ef;border-radius:7px;padding:6px 10px;font-weight:700;font-size:12.5px}
+.tab.active{background:var(--dark);color:#fff}
+.pane{display:none}.pane.active{display:block}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin-bottom:10px}
+.kpi{background:#f7f5ef;border:1px solid var(--line);border-radius:8px;padding:8px}
+.kpi small{color:var(--muted);font-size:11px;display:block}
+.kpi strong{font-size:15px}
+.twocol{display:grid;grid-template-columns:1.2fr .95fr;gap:12px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:7px;max-height:50vh;overflow:auto}
+.pitem{border:1px solid var(--line);border-radius:8px;padding:6px;background:#fff;text-align:left;display:flex;flex-direction:column;gap:3px}
+.pitem:disabled{opacity:.5}
+.pitem img{width:100%;height:56px;object-fit:cover;border-radius:5px}
+.pticket{background:#f9f8f4;border:1px solid var(--line);border-radius:10px;padding:10px}
+.plines{max-height:180px;overflow:auto;margin-bottom:6px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px;margin-bottom:8px}
+.fgrid input,.fgrid select{width:100%;padding:7px 8px;border:1px solid #d6cfc2;border-radius:7px;background:#fff;font-size:12.5px}
+.primary{background:var(--dark);color:#fff;border:0;border-radius:8px;padding:8px 12px;font-weight:750;display:inline-flex;align-items:center;gap:5px;text-decoration:none}
+.btn-ok{background:var(--ok);color:#fff;border:0;border-radius:8px;padding:8px 12px;font-weight:750;display:inline-flex;align-items:center;gap:5px;text-decoration:none}
+.btn-blue{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:8px 12px;font-weight:750}
+.danger{background:var(--danger);color:#fff;border:0;border-radius:6px;padding:4px 8px;font-size:12px}
+.twrap{overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:#f7f5ef}
+.tag{display:inline-block;padding:2px 7px;border-radius:9px;font-size:11px;font-weight:750}
+.t-ok{background:#dcfce7;color:#166534}.t-warn{background:#fef3c7;color:#92400e}.t-err{background:#fee2e2;color:#991b1b}.t-blue{background:#dbeafe;color:#1e40af}
+.muted{color:var(--muted);font-size:12px}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--dark);color:#fff;padding:9px 16px;border-radius:22px;font-size:13px;font-weight:650;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}.toast.err{background:var(--danger)}
+.paper{font-family:Arial,sans-serif;padding:12px;background:#fff;border:1.5px solid #222;border-radius:6px;color:#000}
+.paper.narrow{max-width:350px;margin:0 auto;font-family:monospace}
+.bcode{height:32px;margin:6px auto;background:repeating-linear-gradient(90deg,#000 0 2px,#fff 2px 4px,#000 4px 7px,#fff 7px 9px,#000 9px 10px,#fff 10px 13px);width:82%}
+.cod-alert{background:#000;color:#fff;padding:6px;text-align:center;font-weight:900;font-size:14px;margin:6px 0}
+.batch-card{border:2px solid #000;padding:10px;margin-bottom:10px;page-break-inside:avoid}
+.hive-overlay{display:none;position:fixed;inset:0;background:#f8f6f0;z-index:100;overflow:auto}.hive-overlay.open{display:block}
+.hive-top{position:sticky;top:0;background:#2b1d12;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:2}
+.hive-wrap{max-width:1100px;margin:18px auto;padding:0 14px}
+.hive-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.hive-panel{background:#fff;border:1px solid #e7e1d5;border-radius:11px;padding:13px}.hive-panel h3{margin:0 0 10px}
+.hive-form{display:grid;gap:7px}.hive-form input,.hive-form select,.hive-form textarea{width:100%;padding:9px;border:1px solid #d6cfc2;border-radius:7px;background:#fff}
+.hive-btn{border:0;border-radius:7px;padding:9px 12px;background:#1c4b35;color:#fff;font-weight:750}.hive-btn.alt{background:#c88a24;color:#21180d}
+.hive-list{display:grid;gap:7px;margin-top:9px}.hive-item{border:1px solid #eee6d8;border-radius:8px;padding:9px;background:#fff}
+.hive-stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.hive-stat{background:#fff;border:1px solid #e7e1d5;border-radius:8px;padding:9px 12px;min-width:110px}.hive-stat b{display:block;font-size:20px;color:#1c4b35}
+#printArea{display:none}@media print{body>*:not(#printArea){display:none !important}#printArea{display:block !important}}
+@media(max-width:980px){.cat-mosaic{grid-template-columns:repeat(3,1fr)}.shop-layout,.hero-in,.hero-promos,.loc-box,.twocol,.fg,.hive-grid{grid-template-columns:1fr}.sidebar{position:static}.h-info{display:none}}
+@media(max-width:600px){.cat-mosaic{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.photo{height:125px}.wa-float{display:none}}
+</style>
+</head>
+<body>
+<div class="marquee"><div class="marquee-in" id="marqueeTrack">🐝 ARICI DEPOSU — ARICILIĞA DAİR HER ŞEY • 📍 SANCAKTEPE &amp; ÇEKMEKÖY • 🚚 2.500 TL ÜZERİ KÂR KORUMALI ÜCRETSİZ KARGO • 🎟️ KUPON: ARICI10</div></div>
+<header>
+  <div class="hi">
+    <a href="#" class="brand" onclick="fCat(-1);return false"><img id="logoImg" class="brand-logo" alt="Arıcı Deposu"><div><strong id="brandName" style="display:block;font-size:18px;line-height:1.1">Arıcı Deposu</strong><small style="color:var(--orange-d);font-size:11px;font-weight:700">Arıcılığa Dair Her Şey</small></div></a>
+    <div class="search-box"><input id="search" type="search" placeholder="Ürün ara: kovan, oksalik asit, yemlik, körük..."><select id="headCatSel" onchange="fCat(Number(this.value))"></select><button type="button" onclick="renderProducts()">Ara</button></div>
+    <div class="h-info"><div>📧 <b>E-Posta</b><a id="headMail" href="mailto:aricideposu@gmail.com">aricideposu@gmail.com</a></div><div>📍 <b>Mağaza</b>Sancaktepe – Çekmeköy</div></div>
+    <div class="h-acts"><button type="button" class="bh" onclick="toggleFavFilter()">♥ (<span id="favCount">0</span>)</button><button type="button" class="bh" onclick="openTrack()">📦 Takip</button><button type="button" class="bh" onclick="openHiveModule()">🐝 Kovan</button><button type="button" class="bh" onclick="openAdmin()">🏢 Yönetim</button><button type="button" class="bh bcart" onclick="openCart()">🛒 <span id="cartCount">0</span> / <span id="cartHeadTot">0 TL</span></button></div>
+  </div>
+  <div class="sub-nav"><nav class="sub-nav-in" id="categories"></nav></div>
+</header>
+<a class="wa-float" id="floatWa" href="https://wa.me/" target="_blank">💬 WhatsApp Sipariş</a>
+<section class="hero"><div class="hero-in">
+  <div><h1>ARICILIĞA DAİR <span>HER ŞEY</span> — SANCAKTEPE &amp; ÇEKMEKÖY DEPO</h1><p>Canlı stoklu profesyonel arıcılık ekipmanları, varroa bakım ürünleri ve bal hasat makineleri Türkiye'nin her yerine gönderimle.</p><div><span class="hbadge">✓ Çok Al Az Öde</span><span class="hbadge">✓ Kâr Korumalı Ücretsiz Kargo</span><span class="hbadge">✓ Sancaktepe–Çekmeköy Elden Teslim</span></div><a href="#catSec" class="cta">Bütün Arıcılık Malzemeleri →</a></div>
+  <div style="background:#ffffff14;border-radius:12px;padding:12px;text-align:center"><b style="color:#ffd043;font-size:13px">🔥 HAFTANIN FIRSATI</b><div style="font-size:17px;font-weight:850;margin:4px 0">Oksalik Asit Buharlaştırıcı</div><div style="font-size:21px;font-weight:900;color:#ffd043">3.750 TL <small style="text-decoration:line-through;color:#ddd;font-size:13px">4.200 TL</small></div><button type="button" class="cta" style="margin-top:8px;padding:7px 14px;font-size:13px" onclick="openFirstOrSku('869022')">Ürünü İncele</button></div>
+</div></section>
+<div class="hero-promos">
+  <button type="button" class="pbox" onclick="fCat(2,true)"><span style="font-size:28px">🧱</span><div><b>Arı Yemleri &amp; Kekler</b><div class="muted">Fondan &amp; proteinli kek</div></div></button>
+  <button type="button" class="pbox" onclick="fCat(-1,true)"><span style="font-size:28px">📦</span><div><b>Tüm Kategoriler</b><div class="muted">Canlı stok &amp; hızlı teslimat</div></div></button>
+  <button type="button" class="pbox" onclick="fCat(10,true)"><span style="font-size:28px">🧪</span><div><b>Arı Sağlığı &amp; Vitamin</b><div class="muted">Gliserin, oksalik &amp; bakım</div></div></button>
+</div>
+<div class="wrap">
+  <section class="cat-mosaic" id="catCards"></section>
+  <div class="shop-layout" id="catSec">
+    <aside class="sidebar"><h4>📂 Kategoriler</h4><div id="sideCats"></div><hr style="border:0;border-top:1px solid var(--line);margin:8px 0"><label style="display:flex;gap:6px;font-size:13px;margin-bottom:5px"><input type="checkbox" id="onlyDiscount" onchange="renderProducts()"> 🔥 İndirimliler</label><label style="display:flex;gap:6px;font-size:13px"><input type="checkbox" id="onlyInStock" onchange="renderProducts()"> ✅ Stoktakiler</label></aside>
+    <div><div class="tb"><div><strong id="catalogTitle">Tüm Malzemeler</strong> — <span class="muted" id="resultInfo">Veritabanına bağlanıyor...</span></div><select id="sortSelect" onchange="renderProducts()" style="padding:6px 9px;border:1px solid #ccc;border-radius:7px"><option value="default">Sıralama</option><option value="price-asc">Fiyat Artan</option><option value="price-desc">Fiyat Azalan</option></select></div><section class="grid" id="productGrid"></section></div>
+  </div>
+  <section class="loc-box" id="locSection">
+    <div><h3 style="margin:0 0 6px">📍 Mağazamız (Sancaktepe – Çekmeköy Arası)</h3><p style="margin:0 0 6px"><b id="locAddressText"></b></p><div class="muted" id="locHours"></div><div style="margin:8px 0;font-size:13px">📧 <a id="locMailLink" href="mailto:aricideposu@gmail.com"><b>aricideposu@gmail.com</b></a> • 📸 <a id="locIgLink" href="https://instagram.com/aricideposu" target="_blank">@aricideposu</a> • 📘 <a id="locFbLink" href="https://facebook.com/aricideposu" target="_blank">Facebook</a></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a id="locMapLink" href="#" target="_blank" class="primary">🗺️ Yol Tarifi Al</a><a id="locWaLink" href="https://wa.me/" target="_blank" class="btn-ok">💬 WhatsApp</a></div></div>
+    <iframe class="map-frame" loading="lazy" src="https://maps.google.com/maps?q=Sancaktepe,Cekmekoy,Istanbul&z=13&output=embed"></iframe>
+  </section>
+</div>
+<footer>
+  <div class="fg">
+    <div><img id="footerLogoImg" alt="Arıcı Deposu" style="height:50px;border-radius:8px;background:#fff;padding:3px;margin-bottom:6px"><h4 id="footerBrand">ARICI DEPOSU</h4><p id="footerCompany"></p></div>
+    <div><h4>Kategoriler</h4><div id="footerCats"></div></div>
+    <div><h4>Müşteri</h4><a href="#" onclick="openTrack();return false">Sipariş Takip</a><a href="#" onclick="openLegal();return false">Mesafeli Satış &amp; KVKK</a><a href="#locSection">Dükkan Konumu</a></div>
+    <div><h4>İletişim</h4><a id="footerMail" href="mailto:aricideposu@gmail.com">📧 aricideposu@gmail.com</a><a id="footerInstagram" href="https://instagram.com/aricideposu" target="_blank">📸 @aricideposu</a><a id="footerFacebook" href="https://facebook.com/aricideposu" target="_blank">📘 Facebook</a><a id="footerWhatsapp" href="https://wa.me/" target="_blank">💬 WhatsApp
