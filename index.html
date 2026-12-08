@@ -342,8 +342,8 @@ function closeLegal(){document.getElementById("legalOverlay").classList.remove("
 function sendLastWa(){if(!lastOrder)return;const d=String(settings.whatsapp||"").replace(/\D/g,"");if(!d){showToast("WhatsApp ayarlanmamış.","err");return}window.open(`https://wa.me/${d}?text=${encodeURIComponent(`Merhaba, ${lastOrder.id} nolu siparişim (${money(lastOrder.total)})`)}`,"_blank")}
 function sendWa(){const items=getResolvedCart();if(!items.length){showToast("Sepet boş.","err");return}const d=String(settings.whatsapp||"").replace(/\D/g,"");if(!d){showToast("WhatsApp ekleyin.","err");return}window.open(`https://wa.me/${d}?text=${encodeURIComponent(`Merhaba ${settings.storeName}, sepetim:\n`+items.map(i=>`• ${i.name} ×${i.qty}`).join("\n")+`\nToplam: ${document.getElementById("cartTotal").textContent}`)}`,"_blank")}
 async function sendIg(){const items=getResolvedCart();if(!items.length){showToast("Sepet boş.","err");return}try{await navigator.clipboard.writeText(`Merhaba, siparişim:\n`+items.map(i=>`• ${i.name} ×${i.qty}`).join("\n")+`\nToplam: ${document.getElementById("cartTotal").textContent}`);showToast("Kopyalandı!");window.open(safeUrl(settings.instagram,"https://instagram.com/aricideposu"),"_blank")}catch{showToast("Kopyalanamadı.","err")}}
-https://qnmjtvxcovkrnnmcpmbu.supabase.co
-sb_publishable_P3_kwcdXaEoZmSnNb5SFxQ_1BMjndex
+const SUPABASE_URL="https://qnmjtvxcovkrnnmcpmbu.supabase.co";
+const SUPABASE_KEY="sb_publishable_P3_kwcdXaEoZmSnNb5SFxQ_1BMjndex";
   const {data:{session}}=await sb.auth.getSession();
   if(session){const {data:isAdm}=await sb.rpc("is_admin");if(isAdm){document.getElementById("loginArea").style.display="none";document.getElementById("adminArea").style.display="block";loadAdminData();return}}
   document.getElementById("loginArea").style.display="block";document.getElementById("adminArea").style.display="none";
