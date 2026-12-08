@@ -368,6 +368,18 @@ function closeDialog(){document.getElementById("dialogOverlay").classList.remove
 function beepNotify(){try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.setValueAtTime(.2,c.currentTime);o.start();o.stop(c.currentTime+.22)}catch{}}
 function saveCart(){try{localStorage.setItem("ad_cart",JSON.stringify(cart))}catch{}}
 
+function applyLinks(){
+  document.getElementById("marqueeTrack").innerHTML=safeText(settings.marqueeText).replace(/\*/g,"•");
+  document.getElementById("brandName").textContent=settings.storeName;document.getElementById("footerBrand").textContent=settings.storeName;document.getElementById("footerCompany").textContent=settings.companyInfo;
+  document.getElementById("headMail").href="mailto:"+settings.email;document.getElementById("headMail").textContent=settings.email;document.getElementById("footerMail").href="mailto:"+settings.email;document.getElementById("footerMail").textContent=settings.email;
+  document.getElementById("locAddressText").textContent=settings.address;document.getElementById("locHours").textContent=settings.hours;document.getElementById("locMailLink").href="mailto:"+settings.email;document.getElementById("locMailLink").textContent=settings.email;
+  const logo=safeImg(settings.logoUrl)||LOGO_SVG;document.getElementById("logoImg").src=logo;document.getElementById("footerLogoImg").src=logo;
+  const wa=safeUrl(settings.whatsapp,"https://wa.me/");document.getElementById("floatWa").href=wa;document.getElementById("locWaLink").href=wa;document.getElementById("footerWhatsapp").href=wa;
+  const ig=safeUrl(settings.instagram,"https://instagram.com/");document.getElementById("locIgLink").href=ig;document.getElementById("footerInstagram").href=ig;
+  const fb=safeUrl(settings.facebook,"https://facebook.com/");document.getElementById("locFbLink").href=fb;document.getElementById("footerFacebook").href=fb;
+  document.getElementById("locMapLink").href=safeUrl(settings.mapUrl,"#");document.getElementById("year").textContent=new Date().getFullYear();
+}
+
 async function loadStore(){
   const [cRes,pRes,sRes]=await Promise.all([
     sb.from("categories").select("name").order("id"),
@@ -647,14 +659,4 @@ function renderAccAdmin(){
   erpLedger.forEach(l=>{const a=Number(l.amount)||0;if(l.type==="Gelir"){if(l.channel==="Nakit")cash+=a;else bank+=a}else if(l.type==="Gider"||l.type==="Stok Alımı"){if(l.channel==="Nakit")cash-=a;else bank-=a}});
   erpSales.forEach(s=>{if(s.accounted&&!s.order_status.includes("İptal")){profit+=Number(s.profit)||0;vat+=Number(s.total)*0.2}});
   erpContacts.forEach(c=>{if(c.balance>0)rec+=Number(c.balance);else if(c.balance<0)pay+=Math.abs(Number(c.balance))});
-  document.getElementById("kpiCash").textContent=money(cash);document.getElementById("kpiBank").textContent=money(bank);document.getElementById("kpiProfit").textContent=money(profit);document.getElementById("kpiVat").textContent=money(vat);document.getElementById("kpiRec").textContent=money(rec);document.getElementById("kpiPay").textContent=money(pay);
-  document.getElementById("accountRows").innerHTML=erpLedger.map(l=>`<tr><td>${safeText(l.date||String(l.created_at).slice(0,10))}</td><td>${safeText(l.type)}</td><td>${safeText(l.channel)}</td><td>${safeText(l.title)}</td><td style="color:${l.type==='Gelir'?'var(--ok)':'var(--danger)'}">${money(l.amount)}</td><td><button type="button" class="danger" onclick="delAcc(${l.id})">×</button></td></tr>`).join("")||'<tr><td colspan="6" class="muted">Kayıt yok.</td></tr>';
-  document.getElementById("contactRows").innerHTML=erpContacts.map(c=>`<tr><td>${safeText(c.type)}</td><td>${safeText(c.name)}</td><td>${money(c.balance)}</td><td><button type="button" class="danger" onclick="delContact(${c.id})">×</button></td></tr>`).join("")||'<tr><td colspan="4" class="muted">Kayıt yok.</td></tr>';
-}
-function delAcc(id){openDialog("Sil","<p>Kayıt silinsin mi?</p>",async()=>{await sb.from("ledger_entries").delete().eq("id",id);await loadAdminData();showToast("Silindi.")},"Sil")}
-function renderAccAdmin(){}
-setTimeout(()=>{document.querySelectorAll(".tab").forEach(t=>{t.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".pane").forEach(x=>x.classList.remove("active"));t.classList.add("active");const p=document.getElementById(t.dataset.pane);if(p)p.classList.add("active")}})},500);
-loadStore();checkHiveAuth();
-</script>
-</body>
-</html>
+  document.getElementById("kpiCash").textContent=money(cash);document.get
