@@ -283,7 +283,7 @@ as $$
 declare
   v_s record;
   v_items jsonb;
-  v_phone text := regexp_replace(coalesce(p_phone,''), '\\D', '', 'g');
+  v_phone text := regexp_replace(coalesce(p_phone,''), '[^0-9]', '', 'g');
   v_saved_phone text;
 begin
   if length(v_phone) < 10 then
@@ -296,7 +296,7 @@ begin
   from public.sales s
   where upper(coalesce(s.sale_number,'')) = upper(trim(coalesce(p_code,'')));
   if not found then raise exception 'Sipariş bulunamadı.'; end if;
-  v_saved_phone := regexp_replace(coalesce(v_s.customer_phone,''), '\\D', '', 'g');
+  v_saved_phone := regexp_replace(coalesce(v_s.customer_phone,''), '[^0-9]', '', 'g');
   if v_phone <> v_saved_phone then
     raise exception 'Telefon bilgisi eşleşmiyor.';
   end if;
@@ -314,6 +314,21 @@ begin
   );
 end;
 $$;
+
+-- Cover foreign keys flagged by the performance advisor.
+create index if not exists idx_expenses_created_by on public.expenses(created_by);
+create index if not exists idx_hive_logs_hive_id on public.hive_logs(hive_id);
+create index if not exists idx_hive_logs_owner_id on public.hive_logs(owner_id);
+create index if not exists idx_hives_owner_id on public.hives(owner_id);
+create index if not exists idx_sale_items_product_id on public.sale_items(product_id);
+create index if not exists idx_sale_items_sale_id on public.sale_items(sale_id);
+create index if not exists idx_sales_created_by on public.sales(created_by);
+create index if not exists idx_sales_customer_id on public.sales(customer_id);
+create index if not exists idx_sales_contact_id on public.sales(contact_id);
+create index if not exists idx_siparisler_musteri_id on public.siparisler(musteri_id);
+create index if not exists idx_stock_movements_created_by on public.stock_movements(created_by);
+create index if not exists idx_stock_movements_warehouse_id on public.stock_movements(warehouse_id);
+create index if not exists idx_stok_hareketleri_urun_id on public.stok_hareketleri(urun_id);
 
 -- Ensure this public catalogue view obeys the caller's RLS policies.
 create or replace view public.store_products
