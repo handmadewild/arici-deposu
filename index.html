@@ -437,7 +437,7 @@ function applyLinks(){
 async function loadStore(){
   const [cRes,pRes,sRes]=await Promise.all([
     sb.from("categories").select("name").order("id"),
-    sb.from("products").select("*").eq("active",true).order("id"),
+    sb.from("store_products").select("*").order("id"),
     sb.from("settings").select("key,value")
   ]);
   const loadErr=pRes.error||cRes.error||sRes.error;
