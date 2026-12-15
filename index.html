@@ -174,6 +174,60 @@ th{background:#f7f5ef}
 #printArea{display:none}@media print{body>*:not(#printArea){display:none !important}#printArea{display:block !important}}
 @media(max-width:980px){.cat-mosaic{grid-template-columns:repeat(3,1fr)}.shop-layout,.hero-in,.hero-promos,.loc-box,.twocol,.fg,.hive-grid{grid-template-columns:1fr}.sidebar{position:static}.h-info{display:none}}
 @media(max-width:600px){.cat-mosaic{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.photo{height:125px}.wa-float{display:none}}
+
+/* VISUAL REFRESH — decorative only; existing store logic is untouched */
+
+.hero:after{content:"";position:absolute;z-index:0;right:0;top:0;bottom:0;width:62%;opacity:.72;pointer-events:none;
+ background-image:linear-gradient(90deg,#1c4b35 0%,rgba(28,75,53,.42) 28%,rgba(28,75,53,.04) 72%),url('/assets/arici-deposu-apiary-hero.svg');
+ background-position:left center,right center;background-size:cover;background-repeat:no-repeat}
+.hero-in{z-index:1}
+@media(max-width:760px){.hero:after{width:100%;opacity:.24;background-image:linear-gradient(90deg,#1c4b35 0%,rgba(28,75,53,.55) 100%),url('/assets/arici-deposu-apiary-hero.svg')}}
+
+.hero{position:relative;isolation:isolate;overflow:hidden;background:
+  radial-gradient(ellipse at 88% 12%,rgba(255,208,67,.28),transparent 34%),
+  radial-gradient(ellipse at 8% 100%,rgba(34,112,75,.38),transparent 42%),
+  linear-gradient(118deg,#24180f 0%,#1c4b35 58%,#8c5b17 100%)}
+.hero:before{content:"";position:absolute;z-index:-1;inset:-30px;opacity:.12;pointer-events:none;
+  background-image:linear-gradient(30deg,transparent 48%,#fff 49%,#fff 51%,transparent 52%),
+  linear-gradient(150deg,transparent 48%,#fff 49%,#fff 51%,transparent 52%);
+  background-size:54px 92px}
+.hero-in{position:relative;z-index:1;padding-top:10px;padding-bottom:10px}
+.hero h1{letter-spacing:-.035em;text-wrap:balance;text-shadow:0 2px 14px #0003}
+.hero p{max-width:660px;color:#fff9;font-size:15px;line-height:1.7}
+.hbadge{backdrop-filter:blur(5px);background:#ffffff18;border-color:#ffffff48}
+.hero-in>div:last-child{position:relative;isolation:isolate;overflow:hidden;border:1px solid #ffffff40!important;
+  background:linear-gradient(145deg,#ffffff20,#ffffff0a)!important;box-shadow:0 18px 42px #0003;backdrop-filter:blur(7px)}
+.hero-in>div:last-child:after{content:"";position:absolute;z-index:-1;width:170px;height:170px;right:-52px;bottom:-72px;
+  border:22px solid #ffd04322;border-radius:50%;box-shadow:0 0 0 18px #ffd0430d,0 0 0 38px #ffd0430a}
+.cta{box-shadow:0 7px 18px #0002;transition:transform .18s ease,box-shadow .18s ease}
+.cta:hover{transform:translateY(-2px);box-shadow:0 10px 22px #0003}
+.pbox{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.pbox:hover{transform:translateY(-3px);box-shadow:0 10px 22px #00000012}
+.cat-mosaic{gap:11px}
+.mcard{height:116px;border:0;box-shadow:0 4px 13px #2b1d1214;transition:transform .2s ease,box-shadow .2s ease}
+.mcard:after{content:"";position:absolute;inset:25% 0 0;background:linear-gradient(180deg,transparent,#1b140dcc);pointer-events:none}
+.mcard img{transition:transform .35s ease;filter:saturate(1.08)}
+.mcard span{z-index:1;left:9px;right:9px;bottom:8px;background:transparent;color:#fff;padding:0;text-shadow:0 1px 5px #000;font-size:12px}
+.mcard:hover{outline:0;transform:translateY(-3px);box-shadow:0 9px 20px #2b1d1230}
+.mcard:hover img{transform:scale(1.07)}
+.card{box-shadow:0 3px 12px #2b1d1209;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 24px #2b1d1218;border-color:#d5b77d}
+.photo{background:linear-gradient(135deg,#f8f0df,#eee6d5)}
+.photo img{transition:transform .3s ease}
+.card:hover .photo img{transform:scale(1.035)}
+@media(max-width:760px){
+ .hero{padding:22px 14px 28px}
+ .hero-in{gap:14px}
+ .hero p{font-size:14px}
+ .hero-in>div:last-child{max-width:520px}
+ .cat-mosaic{gap:8px}
+ .mcard{height:100px}
+}
+@media(prefers-reduced-motion:reduce){
+ .cta,.pbox,.mcard,.mcard img,.card,.photo img{transition:none!important}
+ .cta:hover,.pbox:hover,.mcard:hover,.card:hover{transform:none}
+}
+
 </style>
 </head>
 <body>
@@ -507,8 +561,12 @@ function openTrack(){document.getElementById("trackOverlay").classList.add("open
 function closeTrack(){document.getElementById("trackOverlay").classList.remove("open")}
 async function lookupOrder(){
   const box=document.getElementById("trackResult");
-  const {data:s,error}=await sb.rpc("track_order",{p_code:document.getElementById("trackCode").value,p_phone:document.getElementById("trackPhone").value});
-  if(error){box.innerHTML=`<p class="muted" style="color:var(--danger)">${safeText(error.message)}</p>`;return}
+  const code=document.getElementById("trackCode").value.trim();
+  const phone=document.getElementById("trackPhone").value.trim();
+  if(!code||!phone){box.innerHTML='<p class="muted" style="color:var(--danger)">Sipariş numarası ve telefon numarası zorunludur.</p>';return}
+  if(phone.replace(/\\D/g,"").length<10){box.innerHTML='<p class="muted" style="color:var(--danger)">Telefon numaranızın tamamını girin.</p>';return}
+  const {data:s,error}=await sb.rpc("track_order",{p_code:code,p_phone:phone});
+  if(error){box.innerHTML='<p class="muted" style="color:var(--danger)">Sipariş bulunamadı veya telefon bilgisi eşleşmiyor.</p>';return}
   box.innerHTML=`<div class="box"><h4>${safeText(s.id)} — <span class="tag t-blue">${safeText(s.orderStatus)}</span></h4><div><b>Alıcı:</b> ${safeText(s.customerName)}</div><div><b>Ödeme:</b> ${safeText(s.paymentMethod)} (${safeText(s.paymentStatus)})</div>${s.trackingNo?`<div><b>Kargo:</b> ${safeText(s.cargoFirm)} <code>${safeText(s.trackingNo)}</code></div>`:""}<div><b>Tutar:</b> ${money(s.total)}</div></div>`;
 }
 function openLegal(){document.getElementById("legalContent").innerHTML=`<p><b>SATICI:</b> ${safeText(settings.storeName)} (${safeText(settings.address)} | ${safeText(settings.email)})</p><p>Alıcı sipariş öncesi ürün fiyatını, kargo/desi tutarını ve 14 gün cayma hakkını kabul eder.</p>`;document.getElementById("legalOverlay").classList.add("open")}
@@ -679,7 +737,7 @@ function askDelProd(id){openDialog("Sil","<p>Ürün pasifleştirilsin mi?</p>",a
 function renderAccAdmin(){}
 function renderDemandAdmin(){document.getElementById("demandRows").innerHTML=erpDemand.map(d=>`<tr><td>${safeText(d.event_type)}</td><td>${safeText(d.material_name)}</td><td>${d.total_qty}</td><td>${safeText(d.unit)}</td><td>${d.hive_count}</td></tr>`).join("")||'<tr><td colspan="5" class="muted">Kayıt yok.</td></tr>'}
 function renderSettingsAdmin(){document.getElementById("sStoreName").value=settings.storeName;document.getElementById("sMarquee").value=settings.marqueeText;document.getElementById("sAddress").value=settings.address;document.getElementById("sMapUrl").value=settings.mapUrl;document.getElementById("sHours").value=settings.hours;document.getElementById("sEmail").value=settings.email;document.getElementById("sCompanyInfo").value=settings.companyInfo;document.getElementById("sIbanName").value=settings.ibanName;document.getElementById("sIban").value=settings.iban;document.getElementById("sWhatsApp").value=settings.whatsapp;document.getElementById("sInstagram").value=settings.instagram;document.getElementById("sFacebook").value=settings.facebook;document.getElementById("sLogoUrl").value=settings.logoUrl;document.getElementById("sShipMode").value=settings.shippingMode;document.getElementById("sShippingCost").value=settings.shippingCost;document.getElementById("sShipBase").value=settings.shipBase;document.getElementById("sShipPerDesi").value=settings.shipPerDesi;document.getElementById("sFreeShipping").value=settings.freeShipping;document.getElementById("sMaxSubPct").value=settings.maxSubPct;document.getElementById("sExpressFee").value=settings.expressFee;document.getElementById("sCodFee").value=settings.codFee;document.getElementById("couponRows").innerHTML=erpCoupons.map(c=>`<tr><td>${safeText(c.code)}</td><td>${c.value}${c.type==="percent"?"%":" TL"}</td><td>${money(c.min_order||0)}</td><td><button type="button" class="danger" onclick="delCoupon(${c.id})">×</button></td></tr>`).join("")||'<tr><td colspan="4" class="muted">Kupon yok.</td></tr>'}
-async function saveSettings(){const rows=Object.keys(defSet).map(k=>({key:k,value:document.getElementById("s"+k.charAt(0).toUpperCase()+k.slice(1))?.value||settings[k]}));for(const r of rows){if(r.value!==undefined)await sb.from("settings").upsert(r)}showToast("Ayarlar kaydedildi.");loadStore()}
+async function saveSettings(){const rows=Object.keys(defSet).map(k=>{const el=document.getElementById("s"+k.charAt(0).toUpperCase()+k.slice(1));return{key:k,value:el?el.value:settings[k]}});for(const row of rows){const {error}=await sb.from("settings").upsert(row);if(error){showToast("Ayar kaydedilemedi ("+row.key+"): "+error.message,"err");return}}await loadStore();showToast("Ayarlar kaydedildi.")}
 function addCat(){const n=document.getElementById("newCatName").value.trim();if(!n)return;sb.from("categories").insert({name:n}).then(()=>{document.getElementById("newCatName").value="";loadStore();loadAdminData();showToast("Kategori eklendi.")})}
 function delCat(id){openDialog("Sil","<p>Kategori silinsin mi?</p>",async()=>{await sb.from("categories").delete().eq("id",id);await loadStore();await loadAdminData();showToast("Silindi.")},"Sil")}
 function addCoupon(){const code=document.getElementById("cpCode").value.trim().toUpperCase(),type=document.getElementById("cpType").value,value=Number(document.getElementById("cpVal").value),min_order=Number(document.getElementById("cpMin").value);if(!code||!value)return;sb.from("coupons").insert({code,type,value,min_order}).then(()=>{document.getElementById("cpCode").value="";document.getElementById("cpVal").value="";document.getElementById("cpMin").value="";loadAdminData();showToast("Kupon eklendi.")})}
@@ -704,7 +762,6 @@ function renderAccAdmin(){
   document.getElementById("contactRows").innerHTML=erpContacts.map(c=>`<tr><td>${safeText(c.type)}</td><td>${safeText(c.name)}</td><td>${money(c.balance)}</td><td><button type="button" class="danger" onclick="delContact(${c.id})">×</button></td></tr>`).join("")||'<tr><td colspan="4" class="muted">Kayıt yok.</td></tr>';
 }
 function delAcc(id){openDialog("Sil","<p>Kayıt silinsin mi?</p>",async()=>{await sb.from("ledger_entries").delete().eq("id",id);await loadAdminData();showToast("Silindi.")},"Sil")}
-function renderAccAdmin(){}
 async function checkHiveAuth(){const {data:{session}}=await sb.auth.getSession();if(session){document.getElementById("hiveAuthBox").style.display="none";document.getElementById("hiveAppBox").style.display="block";document.getElementById("hiveUserStatus").textContent=session.user.email;document.getElementById("hiveLogoutBtn").style.display="inline-flex";loadHiveData()}else{document.getElementById("hiveAuthBox").style.display="block";document.getElementById("hiveAppBox").style.display="none";document.getElementById("hiveUserStatus").textContent="Bulut Senkronizasyon";document.getElementById("hiveLogoutBtn").style.display="none"}}
 setTimeout(()=>{document.querySelectorAll(".tab").forEach(t=>{t.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".pane").forEach(x=>x.classList.remove("active"));t.classList.add("active");const p=document.getElementById(t.dataset.pane);if(p)p.classList.add("active")}})},500);
 loadStore();checkHiveAuth();
