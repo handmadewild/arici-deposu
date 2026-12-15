@@ -175,6 +175,12 @@ begin
      or jsonb_array_length(coalesce(p_payload->'items','[]'::jsonb)) = 0 then
     raise exception 'Sepet boş.';
   end if;
+  if exists (
+    select 1 from jsonb_array_elements(p_payload->'items') as e(value)
+    group by e.value->>'id' having count(*) > 1
+  ) then
+    raise exception 'Aynı ürün sepet içinde birden fazla satırda bulunamaz.';
+  end if;
 
   select coalesce((select value::numeric from public.settings where key='shippingCost'),90) into v_ship_fixed;
   select coalesce((select value from public.settings where key='shippingMode'),'desi') into v_ship_mode;
@@ -371,6 +377,12 @@ begin
   if jsonb_typeof(coalesce(p_payload->'items','[]'::jsonb)) <> 'array'
      or jsonb_array_length(coalesce(p_payload->'items','[]'::jsonb)) = 0 then
     raise exception 'Fiş boş.';
+  end if;
+  if exists (
+    select 1 from jsonb_array_elements(p_payload->'items') as e(value)
+    group by e.value->>'id' having count(*) > 1
+  ) then
+    raise exception 'Aynı ürün fişte birden fazla satırda bulunamaz.';
   end if;
 
   for v_item in select value from jsonb_array_elements(p_payload->'items') as e(value) loop
