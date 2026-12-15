@@ -174,6 +174,53 @@ th{background:#f7f5ef}
 #printArea{display:none}@media print{body>*:not(#printArea){display:none !important}#printArea{display:block !important}}
 @media(max-width:980px){.cat-mosaic{grid-template-columns:repeat(3,1fr)}.shop-layout,.hero-in,.hero-promos,.loc-box,.twocol,.fg,.hive-grid{grid-template-columns:1fr}.sidebar{position:static}.h-info{display:none}}
 @media(max-width:600px){.cat-mosaic{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.photo{height:125px}.wa-float{display:none}}
+
+/* VISUAL REFRESH — decorative only; existing store logic is untouched */
+.hero{position:relative;isolation:isolate;overflow:hidden;background:
+  radial-gradient(ellipse at 88% 12%,rgba(255,208,67,.28),transparent 34%),
+  radial-gradient(ellipse at 8% 100%,rgba(34,112,75,.38),transparent 42%),
+  linear-gradient(118deg,#24180f 0%,#1c4b35 58%,#8c5b17 100%)}
+.hero:before{content:"";position:absolute;z-index:-1;inset:-30px;opacity:.12;pointer-events:none;
+  background-image:linear-gradient(30deg,transparent 48%,#fff 49%,#fff 51%,transparent 52%),
+  linear-gradient(150deg,transparent 48%,#fff 49%,#fff 51%,transparent 52%);
+  background-size:54px 92px}
+.hero-in{position:relative;z-index:1;padding-top:10px;padding-bottom:10px}
+.hero h1{letter-spacing:-.035em;text-wrap:balance;text-shadow:0 2px 14px #0003}
+.hero p{max-width:660px;color:#fff9;font-size:15px;line-height:1.7}
+.hbadge{backdrop-filter:blur(5px);background:#ffffff18;border-color:#ffffff48}
+.hero-in>div:last-child{position:relative;isolation:isolate;overflow:hidden;border:1px solid #ffffff40!important;
+  background:linear-gradient(145deg,#ffffff20,#ffffff0a)!important;box-shadow:0 18px 42px #0003;backdrop-filter:blur(7px)}
+.hero-in>div:last-child:after{content:"";position:absolute;z-index:-1;width:170px;height:170px;right:-52px;bottom:-72px;
+  border:22px solid #ffd04322;border-radius:50%;box-shadow:0 0 0 18px #ffd0430d,0 0 0 38px #ffd0430a}
+.cta{box-shadow:0 7px 18px #0002;transition:transform .18s ease,box-shadow .18s ease}
+.cta:hover{transform:translateY(-2px);box-shadow:0 10px 22px #0003}
+.pbox{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.pbox:hover{transform:translateY(-3px);box-shadow:0 10px 22px #00000012}
+.cat-mosaic{gap:11px}
+.mcard{height:116px;border:0;box-shadow:0 4px 13px #2b1d1214;transition:transform .2s ease,box-shadow .2s ease}
+.mcard:after{content:"";position:absolute;inset:25% 0 0;background:linear-gradient(180deg,transparent,#1b140dcc);pointer-events:none}
+.mcard img{transition:transform .35s ease;filter:saturate(1.08)}
+.mcard span{z-index:1;left:9px;right:9px;bottom:8px;background:transparent;color:#fff;padding:0;text-shadow:0 1px 5px #000;font-size:12px}
+.mcard:hover{outline:0;transform:translateY(-3px);box-shadow:0 9px 20px #2b1d1230}
+.mcard:hover img{transform:scale(1.07)}
+.card{box-shadow:0 3px 12px #2b1d1209;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 24px #2b1d1218;border-color:#d5b77d}
+.photo{background:linear-gradient(135deg,#f8f0df,#eee6d5)}
+.photo img{transition:transform .3s ease}
+.card:hover .photo img{transform:scale(1.035)}
+@media(max-width:760px){
+ .hero{padding:22px 14px 28px}
+ .hero-in{gap:14px}
+ .hero p{font-size:14px}
+ .hero-in>div:last-child{max-width:520px}
+ .cat-mosaic{gap:8px}
+ .mcard{height:100px}
+}
+@media(prefers-reduced-motion:reduce){
+ .cta,.pbox,.mcard,.mcard img,.card,.photo img{transition:none!important}
+ .cta:hover,.pbox:hover,.mcard:hover,.card:hover{transform:none}
+}
+
 </style>
 </head>
 <body>
