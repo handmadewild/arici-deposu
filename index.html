@@ -176,6 +176,13 @@ th{background:#f7f5ef}
 @media(max-width:600px){.cat-mosaic{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.photo{height:125px}.wa-float{display:none}}
 
 /* VISUAL REFRESH — decorative only; existing store logic is untouched */
+
+.hero:after{content:"";position:absolute;z-index:0;right:0;top:0;bottom:0;width:62%;opacity:.72;pointer-events:none;
+ background-image:linear-gradient(90deg,#1c4b35 0%,rgba(28,75,53,.42) 28%,rgba(28,75,53,.04) 72%),url('/assets/arici-deposu-apiary-hero.svg');
+ background-position:left center,right center;background-size:cover;background-repeat:no-repeat}
+.hero-in{z-index:1}
+@media(max-width:760px){.hero:after{width:100%;opacity:.24;background-image:linear-gradient(90deg,#1c4b35 0%,rgba(28,75,53,.55) 100%),url('/assets/arici-deposu-apiary-hero.svg')}}
+
 .hero{position:relative;isolation:isolate;overflow:hidden;background:
   radial-gradient(ellipse at 88% 12%,rgba(255,208,67,.28),transparent 34%),
   radial-gradient(ellipse at 8% 100%,rgba(34,112,75,.38),transparent 42%),
