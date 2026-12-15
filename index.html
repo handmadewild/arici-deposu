@@ -1,4 +1,4 @@
-SE<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -383,19 +383,10 @@ function applyLinks(){
 async function loadStore(){
   const [cRes,pRes,sRes]=await Promise.all([
     sb.from("categories").select("name").order("id"),
-    // Public catalog and admin panel now use the same existing products table.
     sb.from("products").select("*").eq("active",true).order("id"),
     sb.from("settings").select("key,value")
   ]);
-  const failures=[];
-  if(cRes.error) failures.push("Kategoriler: "+cRes.error.message);
-  if(pRes.error) failures.push("Ürünler: "+pRes.error.message);
-  if(sRes.error) failures.push("Ayarlar: "+sRes.error.message);
-  if(failures.length){
-    document.getElementById("resultInfo").textContent="Veritabanı hatası — "+failures.join(" | ");
-    console.error("Arıcı Deposu yükleme hataları:", {categories:cRes.error,products:pRes.error,settings:sRes.error});
-    return;
-  }
+  if(pRes.error){document.getElementById("resultInfo").textContent="Veritabanı hatası: "+pRes.error.message;return}
   categories=(cRes.data||[]).map(x=>x.name);
   products=(pRes.data||[]).map(p=>({...p,variants:Array.isArray(p.variants)?p.variants:[]}));
   const sm={};(sRes.data||[]).forEach(r=>{sm[r.key]=r.value});
@@ -488,18 +479,7 @@ function renderCart(){
   document.getElementById("webPayInfo").innerHTML=pm==="Havale / EFT"?`<b>Banka:</b> ${safeText(settings.ibanName)}<br><code>${safeText(settings.iban)}</code>`:(pm.startsWith("Online")?"<b>Online kart henüz bağlı değil.</b> Sipariş talebi kaydedilir.":`<b>Kapıda Ödeme:</b> Teslimatta tahsil edilir.`);
   document.getElementById("cartItems").innerHTML=items.length?items.map((i,idx)=>`<div class="crow"><div><b>${safeText(i.name)}</b>${i.variant?` <span class="tag t-blue">${safeText(i.variant)}</span>`:""}<div class="muted">${money(i.effPrice)} × ${i.qty}</div></div><div class="qty"><button type="button" onclick="chgCart(${idx},-1)">−</button><b>${i.qty}</b><button type="button" onclick="chgCart(${idx},1)">+</button></div></div>`).join(""):'<p class="muted" style="margin:8px 0">Sepetiniz boş.</p>';
 }
-function addToCart(id,amt=1,v="",btnEl=null){
-  const nid=Number(id),p=products.find(x=>Number(x.id)===nid);
-  if(!p){showToast("Ürün listede bulunamadı. Sayfayı yenileyin.","err");return}
-  const stock=Number(p.stock)||0;
-  if(stock<=0){showToast("Bu ürün şu anda stokta yok.","err");return}
-  const q=Math.max(1,Math.floor(Number(amt)||1));
-  if(cart.filter(x=>Number(x.id)===nid).reduce((sum,x)=>sum+Number(x.qty||0),0)+q>stock){showToast(`En fazla ${stock} adet ekleyebilirsiniz.`,"err");return}
-  const r=cart.find(x=>Number(x.id)===nid&&(x.variant||"")===v);
-  if(r)r.qty+=q;else cart.push({id:nid,variant:v,qty:q});
-  renderCart();showToast(`"${p.name}" sepete eklendi.`);
-  if(btnEl){const orig=btnEl.textContent;btnEl.textContent="✓ Sepete Eklendi";setTimeout(()=>{if(btnEl)btnEl.textContent=orig},900)}
-}
+function addToCart(id,amt=1,v="",btnEl=null){const nid=Number(id),p=products.find(x=>Number(x.id)===nid);if(!p||p.stock<=0)return;const q=Math.max(1,Math.floor(Number(amt)||1));if(cart.filter(x=>Number(x.id)===nid).reduce((s,x)=>s+x.qty,0)+q>p.stock){showToast(`En fazla ${p.stock} adet.`,"err");return}const r=cart.find(x=>Number(x.id)===nid&&(x.variant||"")===v);if(r)r.qty+=q;else cart.push({id:nid,variant:v,qty:q});renderCart();showToast(`"${p.name}" sepete eklendi.`);if(btnEl){const orig=btnEl.textContent;btnEl.textContent="✓ Sepete Eklendi";setTimeout(()=>{if(btnEl)btnEl.textContent=orig},900)}}
 function chgCart(idx,d){const r=cart[idx];if(!r)return;const p=products.find(x=>Number(x.id)===Number(r.id));if(d>0&&p&&cart.filter(x=>Number(x.id)===Number(r.id)).reduce((s,x)=>s+x.qty,0)+d>p.stock){showToast("Stok sınırı.","err");return}r.qty+=d;if(r.qty<=0)cart.splice(idx,1);renderCart()}
 function clearCart(){cart=[];appliedCoupon=null;document.getElementById("orderDoneBox").style.display="none";renderCart()}
 function openCart(){document.getElementById("orderDoneBox").style.display="none";document.getElementById("cartOverlay").classList.add("open");renderCart();updateAddrPreview()}
