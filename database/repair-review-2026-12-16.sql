@@ -114,9 +114,32 @@ begin
      or nullif(trim(coalesce(p_payload->>'customerPhone','')),'') is null then
     raise exception 'Ad Soyad ve Telefon zorunludur.';
   end if;
+  if length(trim(p_payload->>'customerName'))>120
+     or length(trim(p_payload->>'customerPhone'))>32
+     or length(coalesce(p_payload->>'note',''))>1000
+     or length(coalesce(p_payload->>'customerAddress',''))>1000 then
+    raise exception 'Sipariş bilgileri izin verilen uzunluğu aşıyor.';
+  end if;
+  if length(regexp_replace(coalesce(p_payload->>'customerPhone',''),'[^0-9]','','g'))<10
+     or length(regexp_replace(coalesce(p_payload->>'customerPhone',''),'[^0-9]','','g'))>15 then
+    raise exception 'Geçerli bir telefon numarası girin.';
+  end if;
+  if coalesce(p_payload->>'deliveryType','standard') not in ('standard','express','pickup') then
+    raise exception 'Geçersiz teslimat seçeneği.';
+  end if;
+  if coalesce(p_payload->>'paymentMethod','Havale / EFT') not in ('Havale / EFT','Kapıda Nakit','Kapıda Kredi Kartı','Online Kart (Talep)') then
+    raise exception 'Geçersiz ödeme yöntemi.';
+  end if;
+  if coalesce(p_payload->>'deliveryType','standard')<>'pickup'
+     and nullif(trim(coalesce(p_payload->>'customerAddress','')),'') is null then
+    raise exception 'Teslimat adresi zorunludur.';
+  end if;
   if jsonb_typeof(coalesce(p_payload->'items','[]'::jsonb))<>'array'
      or jsonb_array_length(coalesce(p_payload->'items','[]'::jsonb))=0 then
     raise exception 'Sepet boş.';
+  end if;
+  if jsonb_array_length(p_payload->'items')>50 then
+    raise exception 'Sepette en fazla 50 farklı ürün olabilir.';
   end if;
   if exists(select 1 from jsonb_array_elements(p_payload->'items') e(value)
             group by e.value->>'id' having count(*)>1) then
@@ -140,8 +163,15 @@ begin
     if v_qty<1 or v_qty>1000 then raise exception 'Geçersiz ürün miktarı.'; end if;
     select * into v_prod from public.products p
       where p.id=(v_item->>'id')::uuid and p.active=true for share;
-    if not found or coalesce(v_prod.stock,0)<v_qty then
-      raise exception 'Ürün bulunamadı veya stok yetersiz.';
+    if not found or coalesce(v_prod.stock,0)<v_qty or coalesce(v_prod.price,0)<=0 then
+      raise exception 'Ürün bulunamadı, fiyatı geçersiz veya stok yetersiz.';
+    end if;
+    if nullif(v_item->>'variant','') is not null and
+       not exists(select 1 from jsonb_array_elements_text(
+         case when jsonb_typeof(coalesce(v_prod.variants,'[]'::jsonb))='array'
+              then v_prod.variants else '[]'::jsonb end) v(value)
+         where v.value=v_item->>'variant') then
+      raise exception 'Ürün varyasyonu geçersiz.';
     end if;
     v_price:=case when v_prod.bulk and v_qty>=20 then round(v_prod.price*0.90)
                   when v_prod.bulk and v_qty>=10 then round(v_prod.price*0.95)
@@ -290,7 +320,7 @@ begin
     values('Gelir','Nakit','Dükkan ('||v_number||') - Nakit',v_cash); end if;
   if v_card+v_bank>0 then insert into public.ledger_entries(type,channel,title,amount)
     values('Gelir','Banka / POS','Dükkan ('||v_number||') - Kart/Havale',v_card+v_bank); end if;
-  if v_credit>0 then update public.contacts set balance=balance+v_credit where id=v_contact_id; end if;
+  if v_credit>0 then update public.contacts set balance=coalesce(balance,0)+v_credit where id=v_contact_id; end if;
   return jsonb_build_object('id',v_sale_id,'sale_number',v_number,'total',v_total);
 end;
 $$;
@@ -400,8 +430,8 @@ revoke all on table public.categories,public.products,public.settings,public.cou
   public.expenses,public.suppliers,public.warehouses,public.customers,public.profiles,
   public.admin_users,public.urunler,public.ayarlar,public.muhasebe,public.musteriler,
   public.siparisler,public.stok_hareketleri,public.tedarikciler,public.hives,public.hive_logs
-  from anon,authenticated;
-revoke all on public.store_products from anon,authenticated;
+  from public,anon,authenticated;
+revoke all on public.store_products from public,anon,authenticated;
 
 grant select on public.categories,public.settings to anon,authenticated;
 grant select on public.products to authenticated;
