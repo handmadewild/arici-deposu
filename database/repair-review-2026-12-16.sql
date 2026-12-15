@@ -315,18 +315,25 @@ alter table public.urunler enable row level security;
 alter table public.hives enable row level security;
 alter table public.hive_logs enable row level security;
 
+-- Remove broad default grants first, then grant only what each client needs.
+revoke all on table public.categories,public.products,public.settings,public.coupons,
+  public.contacts,public.sales,public.sale_items,public.ledger_entries,public.stock_movements,
+  public.expenses,public.suppliers,public.warehouses,public.customers,public.profiles,
+  public.admin_users,public.urunler,public.hives,public.hive_logs
+  from anon,authenticated;
+revoke all on public.store_products from anon,authenticated;
+
 grant select on public.categories,public.settings to anon,authenticated;
 grant select on public.products to authenticated;
-revoke select on public.products from anon;
--- The public catalogue gets only display columns; cost and purchase_price stay private.
+-- Public catalogue gets display columns only; internal cost and purchase_price stay private.
 grant select(id,sku,name,category,old_price,price,vat,stock,min_stock,desi,bulk,variants,description,image_url,active)
   on public.products to anon;
 grant select,insert,update,delete on public.categories,public.products,public.settings,
   public.coupons,public.contacts,public.sales,public.sale_items,public.ledger_entries,
   public.stock_movements,public.expenses,public.suppliers,public.warehouses,
-  public.customers,public.profiles,public.admin_users,public.urunler to authenticated;
-grant select on public.hives,public.hive_logs to authenticated;
-grant insert,update,delete on public.hives,public.hive_logs to authenticated;
+  public.customers,public.profiles,public.urunler to authenticated;
+grant select on public.admin_users to authenticated;
+grant select,insert,update,delete on public.hives,public.hive_logs to authenticated;
 
 drop policy if exists "Public can read categories" on public.categories;
 drop policy if exists "Admins manage categories" on public.categories;
