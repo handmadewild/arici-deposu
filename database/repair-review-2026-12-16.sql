@@ -28,9 +28,6 @@ alter table public.sales
   add column if not exists printed boolean not null default false,
   add column if not exists contact_id bigint;
 
-create unique index if not exists sales_sale_number_uidx
-  on public.sales(sale_number) where sale_number is not null;
-
 do $$
 begin
   if not exists (
@@ -277,7 +274,7 @@ begin
   insert into public.sales(sale_number,channel,contact_id,customer_name,customer_phone,subtotal,discount,total,
     total_cost,profit,payment_method,payment_status,order_status,status,stock_deducted,accounted,note)
   values(v_number,'Dükkan',v_contact_id,v_contact_name,v_contact_phone,v_sub,v_discount,v_total,
-    v_cost,v_total-v_cost-v_discount,v_method,case when v_credit>0 then 'Veresiye' else 'Ödendi' end,
+    v_cost,v_total-v_cost,v_method,case when v_credit>0 then 'Veresiye' else 'Ödendi' end,
     'Tamamlandı','completed',true,true,coalesce(p_payload->>'note',''))
   returning id into v_sale_id;
 
