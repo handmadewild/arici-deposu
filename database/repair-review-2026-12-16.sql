@@ -350,7 +350,9 @@ as $
 declare
   v_item jsonb;
   v_prod public.products%rowtype;
-  v_contact record;
+  v_contact_name text := 'Perakende Müşteri';
+  v_contact_phone text := '';
+  v_contact_balance numeric;
   v_contact_id bigint := nullif(p_payload->>'contactId','')::bigint;
   v_qty integer;
   v_sub numeric := 0;
@@ -518,12 +520,12 @@ commit;
 
   if v_credit > 0 then
     if v_contact_id is null then raise exception 'Veresiye için müşteri seçin.'; end if;
-    select c.id,c.name,c.phone,c.balance into v_contact
+    select c.name,c.phone,c.balance into v_contact_name,v_contact_phone,v_contact_balance
     from public.contacts c where c.id = v_contact_id and c.type = 'Müşteri'
     for update;
     if not found then raise exception 'Müşteri kaydı bulunamadı.'; end if;
   elsif v_contact_id is not null then
-    select c.id,c.name,c.phone,c.balance into v_contact
+    select c.name,c.phone,c.balance into v_contact_name,v_contact_phone,v_contact_balance
     from public.contacts c where c.id = v_contact_id
     for update;
   end if;
@@ -534,8 +536,8 @@ commit;
     payment_status,order_status,stock_deducted,accounted,note
   ) values (
     v_sale_number,'Dükkan',v_contact_id,
-    coalesce(v_contact.name,'Perakende Müşteri'),
-    coalesce(v_contact.phone,''),
+    coalesce(v_contact_name,'Perakende Müşteri'),
+    coalesce(v_contact_phone,''),
     v_sub,v_discount,v_total,v_cost,v_total-v_discount-v_cost,
     v_pm,case when v_credit > 0 then 'Veresiye' else 'Ödendi' end,
     'Tamamlandı',true,true,coalesce(p_payload->>'note','')
