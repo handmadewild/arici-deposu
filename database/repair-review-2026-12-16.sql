@@ -315,7 +315,12 @@ alter table public.urunler enable row level security;
 alter table public.hives enable row level security;
 alter table public.hive_logs enable row level security;
 
-grant select on public.categories,public.products,public.settings to anon,authenticated;
+grant select on public.categories,public.settings to anon,authenticated;
+grant select on public.products to authenticated;
+revoke select on public.products from anon;
+-- The public catalogue gets only display columns; cost and purchase_price stay private.
+grant select(id,sku,name,category,old_price,price,vat,stock,min_stock,desi,bulk,variants,description,image_url,active)
+  on public.products to anon;
 grant select,insert,update,delete on public.categories,public.products,public.settings,
   public.coupons,public.contacts,public.sales,public.sale_items,public.ledger_entries,
   public.stock_movements,public.expenses,public.suppliers,public.warehouses,
