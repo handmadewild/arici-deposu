@@ -758,7 +758,6 @@ function renderAccAdmin(){
   document.getElementById("contactRows").innerHTML=erpContacts.map(c=>`<tr><td>${safeText(c.type)}</td><td>${safeText(c.name)}</td><td>${money(c.balance)}</td><td><button type="button" class="danger" onclick="delContact(${c.id})">×</button></td></tr>`).join("")||'<tr><td colspan="4" class="muted">Kayıt yok.</td></tr>';
 }
 function delAcc(id){openDialog("Sil","<p>Kayıt silinsin mi?</p>",async()=>{await sb.from("ledger_entries").delete().eq("id",id);await loadAdminData();showToast("Silindi.")},"Sil")}
-function renderAccAdmin(){}
 async function checkHiveAuth(){const {data:{session}}=await sb.auth.getSession();if(session){document.getElementById("hiveAuthBox").style.display="none";document.getElementById("hiveAppBox").style.display="block";document.getElementById("hiveUserStatus").textContent=session.user.email;document.getElementById("hiveLogoutBtn").style.display="inline-flex";loadHiveData()}else{document.getElementById("hiveAuthBox").style.display="block";document.getElementById("hiveAppBox").style.display="none";document.getElementById("hiveUserStatus").textContent="Bulut Senkronizasyon";document.getElementById("hiveLogoutBtn").style.display="none"}}
 setTimeout(()=>{document.querySelectorAll(".tab").forEach(t=>{t.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".pane").forEach(x=>x.classList.remove("active"));t.classList.add("active");const p=document.getElementById(t.dataset.pane);if(p)p.classList.add("active")}})},500);
 loadStore();checkHiveAuth();
