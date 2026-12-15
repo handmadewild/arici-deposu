@@ -417,16 +417,16 @@ function renderProducts(){
   document.getElementById("favCount").textContent=favs.length;document.getElementById("resultInfo").textContent=`${list.length} ürün gösteriliyor`;
   document.getElementById("productGrid").innerHTML=list.length?list.map(p=>{
     const pct=Number(p.old_price)>Number(p.price)?Math.round((1-p.price/p.old_price)*100):0;
-    const varSel=p.variants?.length?`<select id="vs-${Number(p.id)}" class="var-sel">${p.variants.map(v=>`<option value="${safeText(v)}">${safeText(v)}</option>`).join("")}</select>`:"";
+    const varSel=p.variants?.length?`<select id="vs-${String(p.id)}" class="var-sel">${p.variants.map(v=>`<option value="${safeText(v)}">${safeText(v)}</option>`).join("")}</select>`:"";
     const fbImg=art("#faf6ed","#c88a24",catIcons[p.category]||"🐝",(p.category||"").slice(0,22));
-    return`<article class="card"><div class="photo" onclick="openDetail(${Number(p.id)})">${pct?`<span class="disc-badge">%${pct} İndirim</span>`:""}<button type="button" class="fav-btn" onclick="event.stopPropagation();toggleFav(${Number(p.id)})">${favs.includes(p.id)?"❤️":"🤍"}</button><img src="${prodImg(p)}" alt="${safeText(p.name)}" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='${fbImg}'}">${p.bulk?`<span class="bulk-badge">Çok Al Az Öde</span>`:""}</div><div class="det"><small style="color:var(--orange-d);font-weight:750">${safeText(p.category)}</small><h3 onclick="openDetail(${Number(p.id)})">${safeText(p.name)}</h3><p>${safeText(p.description)}</p><div>${Number(p.old_price)>Number(p.price)?`<span class="old-p">${money(p.old_price)}</span>`:""}<span class="price">${money(p.price)}</span></div><small class="muted">${p.stock>0?`Stok: ${p.stock} adet • ${p.desi||1} Desi`:"Tükendi"}</small>${varSel}<button type="button" class="add" onclick="addFromCard(${Number(p.id)},this)" ${p.stock<=0?"disabled":""}>${p.stock<=0?"Stokta Yok":"🛒 Sepete Ekle"}</button></div></article>`;
+    return`<article class="card"><div class="photo" onclick="openDetail(${JSON.stringify(String(p.id))})">${pct?`<span class="disc-badge">%${pct} İndirim</span>`:""}<button type="button" class="fav-btn" onclick="event.stopPropagation();toggleFav(${JSON.stringify(String(p.id))})">${favs.includes(p.id)?"❤️":"🤍"}</button><img src="${prodImg(p)}" alt="${safeText(p.name)}" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='${fbImg}'}">${p.bulk?`<span class="bulk-badge">Çok Al Az Öde</span>`:""}</div><div class="det"><small style="color:var(--orange-d);font-weight:750">${safeText(p.category)}</small><h3 onclick="openDetail(${JSON.stringify(String(p.id))})">${safeText(p.name)}</h3><p>${safeText(p.description)}</p><div>${Number(p.old_price)>Number(p.price)?`<span class="old-p">${money(p.old_price)}</span>`:""}<span class="price">${money(p.price)}</span></div><small class="muted">${p.stock>0?`Stok: ${p.stock} adet • ${p.desi||1} Desi`:"Tükendi"}</small>${varSel}<button type="button" class="add" onclick="addFromCard(${JSON.stringify(String(p.id))},this)" ${p.stock<=0?"disabled":""}>${p.stock<=0?"Stokta Yok":"🛒 Sepete Ekle"}</button></div></article>`;
   }).join(""):'<div class="box" style="grid-column:1/-1;text-align:center"><p class="muted">Ürün bulunamadı.</p><button type="button" class="primary" onclick="resetFilters()">Tüm Ürünleri Göster</button></div>';
 }
 
 function addFromCard(id,btn){const s=document.getElementById("vs-"+id);addToCart(id,1,s?s.value:"",btn)}
 function openFirstOrSku(sku){const p=products.find(x=>x.sku===sku)||products[0];if(p)openDetail(p.id)}
 function openDetail(id){
-  const p=products.find(x=>Number(x.id)===Number(id))||products[0];if(!p)return;detailId=Number(p.id);
+  const p=products.find(x=>String(x.id)===String(id))||products[0];if(!p)return;detailId=String(p.id);
   document.getElementById("detailPhoto").innerHTML=`<img src="${prodImg(p)}" alt="">`;document.getElementById("detailCat").textContent=p.category;document.getElementById("detailName").textContent=p.name;
   document.getElementById("detailMeta").textContent=`Barkod: ${p.sku} | ${p.desi||1} Desi`;document.getElementById("detailDesc").textContent=p.description;
   const bi=document.getElementById("detailBulkInfo");if(p.bulk){bi.style.display="block";bi.innerHTML=`<b>🔥 Çok Al Az Öde:</b> 10+ Adet: <b>${money(unitPrice(p,10))}</b> • 20+ Adet: <b>${money(unitPrice(p,20))}</b>`}else bi.style.display="none";
@@ -436,7 +436,7 @@ function openDetail(id){
   const q=document.getElementById("detailQty"),b=document.getElementById("detailAddBtn");q.value=1;q.max=Math.max(1,p.stock);q.disabled=p.stock<=0;b.disabled=p.stock<=0;b.onclick=()=>{addToCart(p.id,q.value,detailVar);closeDetail()};
   document.getElementById("detailOverlay").classList.add("open");
 }
-function pickVar(i){const p=products.find(x=>Number(x.id)===Number(detailId));if(!p||!p.variants[i])return;detailVar=p.variants[i];document.querySelectorAll("#detailVariants .vpill").forEach((e,idx)=>e.classList.toggle("active",idx===i))}
+function pickVar(i){const p=products.find(x=>String(x.id)===String(detailId));if(!p||!p.variants[i])return;detailVar=p.variants[i];document.querySelectorAll("#detailVariants .vpill").forEach((e,idx)=>e.classList.toggle("active",idx===i))}
 function closeDetail(){document.getElementById("detailOverlay").classList.remove("open")}
 
 function setAddrTab(mode,btn){addrMode=mode;document.querySelectorAll(".addr-tab").forEach(b=>b.classList.toggle("active",b===btn));document.querySelectorAll(".addr-pane").forEach(p=>p.classList.toggle("active",p.id==="addr-"+mode));updateAddrPreview()}
@@ -448,7 +448,7 @@ function buildAddress(){
 }
 function updateAddrPreview(){const r=buildAddress();document.getElementById("addrPreview").textContent=r.ok?`📍 ${r.type}: ${r.full}`:"Zorunlu (*) alanları doldurunca tam adres burada oluşur."}
 
-function getResolvedCart(){return cart.map(c=>{const p=products.find(x=>Number(x.id)===Number(c.id));return(p&&p.stock>0)?{...p,variant:c.variant||"",qty:Math.min(c.qty,p.stock),effPrice:unitPrice(p,Math.min(c.qty,p.stock))}:null}).filter(Boolean)}
+function getResolvedCart(){return cart.map(c=>{const p=products.find(x=>String(x.id)===String(c.id));return(p&&p.stock>0)?{...p,variant:c.variant||"",qty:Math.min(c.qty,p.stock),effPrice:unitPrice(p,Math.min(c.qty,p.stock))}:null}).filter(Boolean)}
 function calcShipPreview(items,afterDisc,deliv){
   const desi=items.reduce((a,i)=>a+Number(i.desi||1)*i.qty,0);if(!items.length||deliv==="pickup")return{desi,shipping:0,text:deliv==="pickup"?"Sancaktepe–Çekmeköy mağazamızdan ücretsiz teslim.":""};
   const base=settings.shippingMode==="desi"?Number(settings.shipBase||65)+desi*Number(settings.shipPerDesi||8):Number(settings.shippingCost||90),exp=deliv==="express"?Number(settings.expressFee||55):0;
@@ -464,7 +464,7 @@ async function applyCoupon(){
   appliedCoupon=data;showToast(`"${data.code}" uygulandı!`);renderCart();
 }
 function renderCart(){
-  const items=getResolvedCart();cart=items.map(i=>({id:Number(i.id),variant:i.variant,qty:i.qty}));saveCart();
+  const items=getResolvedCart();cart=items.map(i=>({id:String(i.id),variant:i.variant,qty:i.qty}));saveCart();
   const count=items.reduce((a,i)=>a+i.qty,0),sub=items.reduce((a,i)=>a+i.effPrice*i.qty,0);
   let disc=0;const cs=document.getElementById("couponStatus");
   if(appliedCoupon&&items.length){if(sub>=Number(appliedCoupon.minOrder||0)){disc=appliedCoupon.type==="percent"?Math.round(sub*appliedCoupon.value/100):Math.min(sub,appliedCoupon.value);cs.textContent=`Aktif: ${appliedCoupon.code} (-${money(disc)})`;cs.style.color="var(--ok)"}else{cs.textContent=`Min ${money(appliedCoupon.minOrder)} gerekir.`;cs.style.color="var(--warn)"}}else cs.textContent="";
@@ -479,8 +479,8 @@ function renderCart(){
   document.getElementById("webPayInfo").innerHTML=pm==="Havale / EFT"?`<b>Banka:</b> ${safeText(settings.ibanName)}<br><code>${safeText(settings.iban)}</code>`:(pm.startsWith("Online")?"<b>Online kart henüz bağlı değil.</b> Sipariş talebi kaydedilir.":`<b>Kapıda Ödeme:</b> Teslimatta tahsil edilir.`);
   document.getElementById("cartItems").innerHTML=items.length?items.map((i,idx)=>`<div class="crow"><div><b>${safeText(i.name)}</b>${i.variant?` <span class="tag t-blue">${safeText(i.variant)}</span>`:""}<div class="muted">${money(i.effPrice)} × ${i.qty}</div></div><div class="qty"><button type="button" onclick="chgCart(${idx},-1)">−</button><b>${i.qty}</b><button type="button" onclick="chgCart(${idx},1)">+</button></div></div>`).join(""):'<p class="muted" style="margin:8px 0">Sepetiniz boş.</p>';
 }
-function addToCart(id,amt=1,v="",btnEl=null){const nid=Number(id),p=products.find(x=>Number(x.id)===nid);if(!p||p.stock<=0)return;const q=Math.max(1,Math.floor(Number(amt)||1));if(cart.filter(x=>Number(x.id)===nid).reduce((s,x)=>s+x.qty,0)+q>p.stock){showToast(`En fazla ${p.stock} adet.`,"err");return}const r=cart.find(x=>Number(x.id)===nid&&(x.variant||"")===v);if(r)r.qty+=q;else cart.push({id:nid,variant:v,qty:q});renderCart();showToast(`"${p.name}" sepete eklendi.`);if(btnEl){const orig=btnEl.textContent;btnEl.textContent="✓ Sepete Eklendi";setTimeout(()=>{if(btnEl)btnEl.textContent=orig},900)}}
-function chgCart(idx,d){const r=cart[idx];if(!r)return;const p=products.find(x=>Number(x.id)===Number(r.id));if(d>0&&p&&cart.filter(x=>Number(x.id)===Number(r.id)).reduce((s,x)=>s+x.qty,0)+d>p.stock){showToast("Stok sınırı.","err");return}r.qty+=d;if(r.qty<=0)cart.splice(idx,1);renderCart()}
+function addToCart(id,amt=1,v="",btnEl=null){const nid=String(id),p=products.find(x=>String(x.id)===nid);if(!p||p.stock<=0){showToast("Ürün bulunamadı veya stokta yok.","err");return}const q=Math.max(1,Math.floor(Number(amt)||1));if(cart.filter(x=>String(x.id)===nid).reduce((s,x)=>s+x.qty,0)+q>p.stock){showToast(`En fazla ${p.stock} adet.`,"err");return}const r=cart.find(x=>String(x.id)===nid&&(x.variant||"")===v);if(r)r.qty+=q;else cart.push({id:nid,variant:v,qty:q});renderCart();showToast(`"${p.name}" sepete eklendi.`);if(btnEl){const orig=btnEl.textContent;btnEl.textContent="✓ Sepete Eklendi";setTimeout(()=>{if(btnEl)btnEl.textContent=orig},900)}}
+function chgCart(idx,d){const r=cart[idx];if(!r)return;const p=products.find(x=>String(x.id)===String(r.id));if(d>0&&p&&cart.filter(x=>String(x.id)===String(r.id)).reduce((s,x)=>s+x.qty,0)+d>p.stock){showToast("Stok sınırı.","err");return}r.qty+=d;if(r.qty<=0)cart.splice(idx,1);renderCart()}
 function clearCart(){cart=[];appliedCoupon=null;document.getElementById("orderDoneBox").style.display="none";renderCart()}
 function openCart(){document.getElementById("orderDoneBox").style.display="none";document.getElementById("cartOverlay").classList.add("open");renderCart();updateAddrPreview()}
 function closeCart(){document.getElementById("cartOverlay").classList.remove("open")}
