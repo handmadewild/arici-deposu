@@ -23,13 +23,13 @@ jobs:
           from pathlib import Path
           import re, subprocess, sys
           html = Path("index.html").read_text(encoding="utf-8")
-          matches = list(re.finditer(r"<script\\b([^>]*)>([\\s\\S]*?)</script\\s*>", html, re.I))
+          matches = list(re.finditer(r"<script\b([^>]*)>([\s\S]*?)</script\s*>", html, re.I))
           checked = 0
           for i, match in enumerate(matches, 1):
               attrs, body = match.group(1), match.group(2)
-              if re.search(r"\\bsrc\\s*=", attrs, re.I):
+              if re.search(r"\bsrc\s*=", attrs, re.I):
                   continue
-              typ = re.search(r"""\\btype\\s*=\\s*["']?([^\\s"'>]+)""", attrs, re.I)
+              typ = re.search(r"""\btype\s*=\s*["']?([^\s"'>]+)""", attrs, re.I)
               if typ and typ.group(1).lower() not in ("text/javascript", "application/javascript", "module"):
                   continue
               path = Path(f"/tmp/inline-{i}.js")
