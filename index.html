@@ -673,26 +673,49 @@ function renderPosTicket(){let sub=0;const res=posCart.map(c=>{const p=erpProduc
 
 async function completePosSale(doPrint){
   if(!posCart.length){showToast("Fiş boş.","err");return}
-  const pm=document.getElementById("posPayMethod").value,cid=document.getElementById("posCustomer").value?Number(document.getElementById("posCustomer").value):null;
-  let sub=0,cost=0;const items=[];
-  for(const c of posCart){const p=erpProducts.find(x=>x.id===c.id);if(!p||p.stock<c.qty){showToast("Stok yetersiz.","err");return}sub+=Number(p.price)*c.qty;cost+=Number(p.cost||0)*c.qty;items.push({p,qty:c.qty})}
-  const disc=Math.min(sub,Math.max(0,Number(document.getElementById("posDiscount").value)||0)),tot=sub-disc;
+  const pm=document.getElementById("posPayMethod").value;
+  const cid=document.getElementById("posCustomer").value?Number(document.getElementById("posCustomer").value):null;
+  let sub=0;
+  for(const c of posCart){
+    const p=erpProducts.find(x=>x.id===c.id);
+    if(!p||p.stock<c.qty){showToast("Stok yetersiz.","err");return}
+    sub+=Number(p.price)*c.qty;
+  }
+  const disc=Math.min(sub,Math.max(0,Number(document.getElementById("posDiscount").value)||0));
+  const tot=Math.max(0,sub-disc);
   let cash=0,card=0,bank=0,credit=0;
-  if(pm==="Parçalı"){cash=Number(document.getElementById("spCash").value)||0;card=Number(document.getElementById("spCard").value)||0;bank=Number(document.getElementById("spBank").value)||0;credit=Number(document.getElementById("spCredit").value)||0;if(Math.abs((cash+card+bank+credit)-tot)>0.01){showToast("Parçalı toplam eşit olmalı!","err");return}if(credit>0&&!cid){showToast("Veresiye için müşteri seçin!","err");return}}
-  else if(pm==="Veresiye"){if(!cid){showToast("Veresiye için müşteri seçin!","err");return}credit=tot}
-  else if(pm==="Nakit")cash=tot;else bank=tot;
+  if(pm==="Parçalı"){
+    cash=Number(document.getElementById("spCash").value)||0;
+    card=Number(document.getElementById("spCard").value)||0;
+    bank=Number(document.getElementById("spBank").value)||0;
+    credit=Number(document.getElementById("spCredit").value)||0;
+    if(Math.abs((cash+card+bank+credit)-tot)>0.01){showToast("Parçalı toplam eşit olmalı!","err");return}
+    if(credit>0&&!cid){showToast("Veresiye için müşteri seçin!","err");return}
+  }else if(pm==="Veresiye"){
+    if(!cid){showToast("Veresiye için müşteri seçin!","err");return}
+    credit=tot;
+  }else if(pm==="Nakit"){
+    cash=tot;
+  }else{
+    bank=tot;
+  }
 
-  const cust=cid?erpContacts.find(c=>c.id===cid):null,sid="POS-"+Date.now()+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
-  const {data:sale,error:sErr}=await sb.from("sales").insert({sale_number:sid,channel:"Dükkan",contact_id:cid,customer_name:cust?cust.name:"Perakende Müşteri",customer_phone:cust?cust.phone:"",subtotal:sub,discount:disc,total:tot,total_cost:cost,profit:tot-cost,payment_method:pm,payment_status:pm==="Veresiye"?"Veresiye":"Ödendi",order_status:"Tamamlandı",stock_deducted:true,accounted:true,note:document.getElementById("posNote").value.trim()}).select("id,sale_number").single();
-  if(sErr||!sale){showToast(sErr?.message||"Satış kaydı alınamadı.","err");return}
-  const {error:itemErr}=await sb.from("sale_items").insert(items.map(x=>({sale_id:sale.id,product_id:x.p.id,product_name:x.p.name,qty:x.qty,quantity:x.qty,total:Number(x.p.price)*x.qty,unit_price:x.p.price,unit_cost:x.p.cost||0,vat_rate:x.p.vat||20,variant:""})));
-  if(itemErr){await sb.from("sales").delete().eq("id",sale.id);showToast("Satış kalemleri kaydedilemedi: "+itemErr.message,"err");return}
-  for(const x of items)await sb.from("products").update({stock:x.p.stock-x.qty}).eq("id",x.p.id);
-  const led=[];if(cash>0)led.push({type:"Gelir",channel:"Nakit",title:`Dükkan (${sid}) - Nakit`,amount:cash});if(card+bank>0)led.push({type:"Gelir",channel:"Banka / POS",title:`Dükkan (${sid}) - Kart/Havale`,amount:card+bank});
-  if(led.length)await sb.from("ledger_entries").insert(led);
-  if(credit>0&&cust)await sb.from("contacts").update({balance:Number(cust.balance||0)+credit}).eq("id",cust.id);
-  posCart=[];["posDiscount","posNote","spCash","spCard","spBank","spCredit"].forEach(i=>document.getElementById(i).value="");
-  await loadStore();await loadAdminData();showToast(`Satış kaydedildi (${sid}).`);if(doPrint)printReceiptIdx(0);
+  const {data:sale,error}=await sb.rpc("complete_pos_sale",{p_payload:{
+    items:posCart.map(c=>({id:c.id,qty:c.qty})),
+    contactId:cid,
+    paymentMethod:pm,
+    discount:disc,
+    cash,card,bank,credit,
+    note:document.getElementById("posNote").value.trim()
+  }});
+  if(error){showToast(error.message,"err");return}
+  if(!sale||!sale.sale_number){showToast("Satış kaydı doğrulanamadı.","err");return}
+  posCart=[];
+  ["posDiscount","posNote","spCash","spCard","spBank","spCredit"].forEach(i=>document.getElementById(i).value="");
+  await loadStore();
+  await loadAdminData();
+  showToast(`Satış kaydedildi (${sale.sale_number}).`);
+  if(doPrint)printReceiptIdx(0);
 }
 
 function renderOrders(){document.getElementById("ordersRows").innerHTML=erpSales.map((s,idx)=>`<tr><td><b>${safeText(s.sale_number||s.id)}</b><div class="muted">${safeText(String(s.created_at).slice(0,16).replace("T"," "))} ${s.printed?"🖨️":""}</div></td><td><span class="tag ${s.channel==='Dükkan'?'t-ok':'t-blue'}">${safeText(s.channel)}</span></td><td><b>${safeText(s.customer_name)}</b><div class="muted">${safeText(s.customer_phone||"")}</div></td><td>${safeText(s.payment_method)}</td><td><span class="tag ${s.order_status==='Tamamlandı'?'t-ok':(s.order_status.includes('İptal')?'t-err':'t-warn')}">${safeText(s.order_status)}</span> ${s.tracking_no?`<code>${safeText(s.tracking_no)}</code>`:""}</td><td><b>${money(s.total)}</b></td><td>${s.channel==="İnternet"?`<button type="button" class="btn-blue" onclick="printCargoIdx(${idx})">📦 Kargo</button> `:""}${s.channel==="İnternet"&&!s.accounted&&!s.order_status.includes("İptal")?`<button type="button" class="btn-ok" onclick="approveWeb(${idx})">Ödeme Alındı / Onayla</button> `:""}${s.channel==="İnternet"?`<button type="button" class="tab" onclick="openTrackDlg(${idx})">🚚</button> `:""}<button type="button" class="tab" onclick="printReceiptIdx(${idx})">🖨️</button>${s.accounted&&!s.order_status.includes("İptal")?` <button type="button" class="danger" onclick="askRefund(${idx})">İade</button>`:""}</td></tr>`).join("")||'<tr><td colspan="7" class="muted">Kayıt yok.</td></tr>'}
