@@ -561,8 +561,12 @@ function openTrack(){document.getElementById("trackOverlay").classList.add("open
 function closeTrack(){document.getElementById("trackOverlay").classList.remove("open")}
 async function lookupOrder(){
   const box=document.getElementById("trackResult");
-  const {data:s,error}=await sb.rpc("track_order",{p_code:document.getElementById("trackCode").value,p_phone:document.getElementById("trackPhone").value});
-  if(error){box.innerHTML=`<p class="muted" style="color:var(--danger)">${safeText(error.message)}</p>`;return}
+  const code=document.getElementById("trackCode").value.trim();
+  const phone=document.getElementById("trackPhone").value.trim();
+  if(!code||!phone){box.innerHTML='<p class="muted" style="color:var(--danger)">Sipariş numarası ve telefon numarası zorunludur.</p>';return}
+  if(phone.replace(/\\D/g,"").length<10){box.innerHTML='<p class="muted" style="color:var(--danger)">Telefon numaranızın tamamını girin.</p>';return}
+  const {data:s,error}=await sb.rpc("track_order",{p_code:code,p_phone:phone});
+  if(error){box.innerHTML='<p class="muted" style="color:var(--danger)">Sipariş bulunamadı veya telefon bilgisi eşleşmiyor.</p>';return}
   box.innerHTML=`<div class="box"><h4>${safeText(s.id)} — <span class="tag t-blue">${safeText(s.orderStatus)}</span></h4><div><b>Alıcı:</b> ${safeText(s.customerName)}</div><div><b>Ödeme:</b> ${safeText(s.paymentMethod)} (${safeText(s.paymentStatus)})</div>${s.trackingNo?`<div><b>Kargo:</b> ${safeText(s.cargoFirm)} <code>${safeText(s.trackingNo)}</code></div>`:""}<div><b>Tutar:</b> ${money(s.total)}</div></div>`;
 }
 function openLegal(){document.getElementById("legalContent").innerHTML=`<p><b>SATICI:</b> ${safeText(settings.storeName)} (${safeText(settings.address)} | ${safeText(settings.email)})</p><p>Alıcı sipariş öncesi ürün fiyatını, kargo/desi tutarını ve 14 gün cayma hakkını kabul eder.</p>`;document.getElementById("legalOverlay").classList.add("open")}
