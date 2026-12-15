@@ -339,6 +339,237 @@ select id, sku, name, category, old_price, price, vat, stock,
 from public.products
 where active = true;
 
+-- Atomic POS checkout: validate stock, write sale/items, decrement stock,
+-- write ledger entries and customer balance in one database transaction.
+create or replace function public.complete_pos_sale(p_payload jsonb)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  v_item jsonb;
+  v_prod public.products%rowtype;
+  v_contact record;
+  v_contact_id bigint := nullif(p_payload->>'contactId','')::bigint;
+  v_qty integer;
+  v_sub numeric := 0;
+  v_cost numeric := 0;
+  v_discount numeric := greatest(0, coalesce((p_payload->>'discount')::numeric,0));
+  v_total numeric := 0;
+  v_cash numeric := 0;
+  v_card numeric := 0;
+  v_bank numeric := 0;
+  v_credit numeric := 0;
+  v_pm text := coalesce(p_payload->>'paymentMethod','Nakit');
+  v_sale_number text := 'POS-' || upper(substr(replace(gen_random_uuid()::text,'-',''),1,12));
+  v_sale_id uuid;
+begin
+  if not public.is_admin() then raise exception 'Yetkisiz'; end if;
+  if jsonb_typeof(coalesce(p_payload->'items','[]'::jsonb)) <> 'array'
+     or jsonb_array_length(coalesce(p_payload->'items','[]'::jsonb)) = 0 then
+    raise exception 'Fiş boş.';
+  end if;
+
+  for v_item in select value from jsonb_array_elements(p_payload->'items') as e(value) loop
+    if coalesce(v_item->>'id','') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
+revoke all on function public.complete_pos_sale(jsonb) from public, anon;
+grant execute on function public.complete_pos_sale(jsonb) to authenticated;
+revoke all on function public.is_admin() from public, anon;
+revoke all on function public.is_arici_deposu_admin() from public, anon;
+revoke all on function public.get_demand_forecast() from public, anon;
+grant execute on function public.is_admin() to authenticated;
+grant execute on function public.is_arici_deposu_admin() to authenticated;
+grant execute on function public.get_demand_forecast() to authenticated;
+revoke all on function public.check_coupon(text) from public;
+grant execute on function public.check_coupon(text) to anon, authenticated;
+revoke all on function public.place_web_order(jsonb) from public;
+grant execute on function public.place_web_order(jsonb) to anon, authenticated;
+revoke all on function public.track_order(text,text) from public;
+grant execute on function public.track_order(text,text) to anon, authenticated;
+
+-- RLS: public storefront reads only catalog and public settings; all management writes are admin-only.
+alter table public.categories enable row level security;
+alter table public.products enable row level security;
+alter table public.settings enable row level security;
+alter table public.coupons enable row level security;
+alter table public.contacts enable row level security;
+alter table public.sales enable row level security;
+alter table public.sale_items enable row level security;
+alter table public.ledger_entries enable row level security;
+alter table public.stock_movements enable row level security;
+alter table public.expenses enable row level security;
+alter table public.suppliers enable row level security;
+alter table public.warehouses enable row level security;
+alter table public.customers enable row level security;
+alter table public.profiles enable row level security;
+alter table public.admin_users enable row level security;
+alter table public.hives enable row level security;
+alter table public.hive_logs enable row level security;
+
+drop policy if exists "Public can read active products" on public.products;
+create policy "Public can read active products" on public.products
+  for select to anon, authenticated using (active = true);
+create policy "Admins manage products" on public.products
+  for all to authenticated using ((select public.is_admin()))
+  with check ((select public.is_admin()));
+
+create policy "Public can read categories" on public.categories
+  for select to anon, authenticated using (true);
+create policy "Admins manage categories" on public.categories
+  for all to authenticated using ((select public.is_admin()))
+  with check ((select public.is_admin()));
+
+create policy "Public can read storefront settings" on public.settings
+  for select to anon, authenticated using (true);
+create policy "Admins manage settings" on public.settings
+  for all to authenticated using ((select public.is_admin()))
+  with check ((select public.is_admin()));
+
+create policy "Admins manage coupons" on public.coupons
+  for all to authenticated using ((select public.is_admin()))
+  with check ((select public.is_admin()));
+
+create policy "Admins manage contacts" on public.contacts
+  for all to authenticated using ((select public.is_admin()))
+  with check ((select public.is_admin()));
+create policy "Admins manage sales" on public.sales
+  for all to authenticated using ((select public.is_admin()))
+  with check ((select public.is_admin()));
+create policy "Admins manage sale items" on public.sale_items
+  for all to authenticated using ((select public.is_admin()))
+  with check ((select public.is_admin()));
+create policy "Admins manage ledger" on public.ledger_entries
+  for all to authenticated using ((select public.is_admin()))
+  with check ((select public.is_admin()));
+create policy "Admins manage stock movements" on public.stock_movements
+  for all to authenticated using ((select public.is_admin()))
+  with check ((select public.is_admin()));
+create policy "Admins manage expenses" on public.expenses
+  for all to authenticated using ((select public.is_admin()))
+  with check ((select public.is_admin()));
+create policy "Admins manage suppliers" on public.suppliers
+  for all to authenticated using ((select public.is_admin()))
+  with check ((select public.is_admin()));
+create policy "Admins manage warehouses" on public.warehouses
+  for all to authenticated using ((select public.is_admin()))
+  with check ((select public.is_admin()));
+create policy "Admins manage customers" on public.customers
+  for all to authenticated using ((select public.is_admin()))
+  with check ((select public.is_admin()));
+create policy "Admins manage profiles" on public.profiles
+  for all to authenticated using ((select public.is_admin()))
+  with check ((select public.is_admin()));
+create policy "Admins read admin users" on public.admin_users
+  for select to authenticated using ((select public.is_admin()));
+
+-- Beekeeper records remain private to their authenticated owner.
+create policy "Owners manage hives" on public.hives
+  for all to authenticated using ((select auth.uid()) = owner_id)
+  with check ((select auth.uid()) = owner_id);
+create policy "Owners manage hive logs" on public.hive_logs
+  for all to authenticated using ((select auth.uid()) = owner_id)
+  with check ((select auth.uid()) = owner_id);
+
+-- Product photos are intended to be visible in the public catalogue.
+-- Upload, replace and delete remain restricted to the admin account.
+update storage.buckets set public = true where id = 'product-images';
+drop policy if exists product_images_access on storage.objects;
+create policy "Public can view product images" on storage.objects
+  for select to anon, authenticated using (bucket_id = 'product-images');
+create policy "Admins manage product images" on storage.objects
+  for all to authenticated using (
+    bucket_id = 'product-images' and (select public.is_admin())
+  ) with check (
+    bucket_id = 'product-images' and (select public.is_admin())
+  );
+
+commit;
+ then
+      raise exception 'Geçersiz ürün kimliği.';
+    end if;
+    v_qty := coalesce((v_item->>'qty')::integer,0);
+    if v_qty < 1 or v_qty > 1000 then raise exception 'Geçersiz ürün miktarı.'; end if;
+    select * into v_prod from public.products p
+    where p.id = (v_item->>'id')::uuid and p.active = true
+    for update;
+    if not found or v_prod.stock < v_qty then raise exception 'Stok yetersiz veya ürün bulunamadı: %', v_item->>'id'; end if;
+    v_sub := v_sub + v_prod.price * v_qty;
+    v_cost := v_cost + v_prod.cost * v_qty;
+  end loop;
+
+  v_discount := least(v_sub, v_discount);
+  v_total := greatest(0, v_sub - v_discount);
+  if v_pm = 'Parçalı' then
+    v_cash := greatest(0,coalesce((p_payload->>'cash')::numeric,0));
+    v_card := greatest(0,coalesce((p_payload->>'card')::numeric,0));
+    v_bank := greatest(0,coalesce((p_payload->>'bank')::numeric,0));
+    v_credit := greatest(0,coalesce((p_payload->>'credit')::numeric,0));
+    if abs(v_cash+v_card+v_bank+v_credit-v_total) > 0.01 then
+      raise exception 'Parçalı ödeme toplamı satış tutarına eşit olmalı.';
+    end if;
+  elsif v_pm = 'Veresiye' then
+    v_credit := v_total;
+  elsif v_pm = 'Nakit' then
+    v_cash := v_total;
+  else
+    v_bank := v_total;
+  end if;
+
+  if v_credit > 0 then
+    if v_contact_id is null then raise exception 'Veresiye için müşteri seçin.'; end if;
+    select c.id,c.name,c.phone,c.balance into v_contact
+    from public.contacts c where c.id = v_contact_id and c.type = 'Müşteri'
+    for update;
+    if not found then raise exception 'Müşteri kaydı bulunamadı.'; end if;
+  elsif v_contact_id is not null then
+    select c.id,c.name,c.phone,c.balance into v_contact
+    from public.contacts c where c.id = v_contact_id
+    for update;
+  end if;
+
+  insert into public.sales (
+    sale_number,channel,contact_id,customer_name,customer_phone,
+    subtotal,discount,total,total_cost,profit,payment_method,
+    payment_status,order_status,stock_deducted,accounted,note
+  ) values (
+    v_sale_number,'Dükkan',v_contact_id,
+    coalesce(v_contact.name,'Perakende Müşteri'),
+    coalesce(v_contact.phone,''),
+    v_sub,v_discount,v_total,v_cost,v_total-v_discount-v_cost,
+    v_pm,case when v_credit > 0 then 'Veresiye' else 'Ödendi' end,
+    'Tamamlandı',true,true,coalesce(p_payload->>'note','')
+  ) returning id into v_sale_id;
+
+  for v_item in select value from jsonb_array_elements(p_payload->'items') as e(value) loop
+    v_qty := (v_item->>'qty')::integer;
+    select * into v_prod from public.products p where p.id = (v_item->>'id')::uuid;
+    insert into public.sale_items (
+      sale_id,product_id,product_name,variant,qty,quantity,
+      unit_price,unit_cost,vat_rate,total
+    ) values (
+      v_sale_id,v_prod.id,v_prod.name,'',v_qty,v_qty,
+      v_prod.price,v_prod.cost,v_prod.vat,v_prod.price*v_qty
+    );
+    update public.products set stock = stock - v_qty where id = v_prod.id;
+  end loop;
+
+  if v_cash > 0 then
+    insert into public.ledger_entries(type,channel,title,amount)
+    values ('Gelir','Nakit','Dükkan ('||v_sale_number||') - Nakit',v_cash);
+  end if;
+  if v_card+v_bank > 0 then
+    insert into public.ledger_entries(type,channel,title,amount)
+    values ('Gelir','Banka / POS','Dükkan ('||v_sale_number||') - Kart/Havale',v_card+v_bank);
+  end if;
+  if v_credit > 0 then
+    update public.contacts set balance = balance + v_credit where id = v_contact_id;
+  end if;
+
+  return jsonb_build_object('id',v_sale_id,'sale_number',v_sale_number,'total',v_total);
+end;
+$;
+
 -- Restrict privileged RPCs; public checkout, tracking and coupon validation remain public.
 revoke all on function public.is_admin() from public, anon;
 revoke all on function public.is_arici_deposu_admin() from public, anon;
