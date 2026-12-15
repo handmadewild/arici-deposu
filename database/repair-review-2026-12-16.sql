@@ -295,6 +295,79 @@ begin
 end;
 $$;
 
+-- 4b) Atomic web-order approval and refund. Both lock the sale row and commit all
+-- stock/accounting changes together, preventing partial approvals and double refunds.
+create or replace function public.approve_web_order(p_sale_id uuid)
+returns jsonb language plpgsql security definer set search_path=''
+as $
+declare
+  v_sale public.sales%rowtype;
+  v_item record;
+  v_channel text;
+begin
+  if not public.is_admin() then raise exception 'Yetkisiz'; end if;
+  select * into v_sale from public.sales where id=p_sale_id for update;
+  if not found then raise exception 'Sipariş bulunamadı.'; end if;
+  if v_sale.channel<>'İnternet' then raise exception 'Bu işlem yalnızca internet siparişleri içindir.'; end if;
+  if v_sale.accounted or v_sale.stock_deducted then raise exception 'Sipariş daha önce onaylanmış.'; end if;
+  if coalesce(v_sale.order_status,'') in ('İade / İptal','İptal','İade') then raise exception 'İptal edilmiş sipariş onaylanamaz.'; end if;
+
+  for v_item in
+    select si.product_id,si.qty,si.product_name
+    from public.sale_items si where si.sale_id=v_sale.id
+    order by si.product_id
+  loop
+    update public.products p set stock=p.stock-v_item.qty
+      where p.id=v_item.product_id and coalesce(p.stock,0)>=v_item.qty;
+    if not found then
+      raise exception 'Stok yetersiz: %',coalesce(v_item.product_name,'Ürün');
+    end if;
+  end loop;
+
+  v_channel:=case when v_sale.payment_method='Kapıda Nakit' then 'Nakit' else 'Banka / POS' end;
+  insert into public.ledger_entries(type,channel,title,amount)
+    values('Gelir',v_channel,'İnternet ('||coalesce(v_sale.sale_number,v_sale.id::text)||')',v_sale.total);
+  update public.sales set stock_deducted=true,accounted=true,payment_status='Ödendi',
+    order_status=case when coalesce(order_status,'') in ('','Bekliyor') then 'Hazırlanıyor' else order_status end,
+    status='completed'
+    where id=v_sale.id;
+  return jsonb_build_object('success',true,'sale_number',v_sale.sale_number);
+end;
+$;
+
+create or replace function public.refund_sale(p_sale_id uuid)
+returns jsonb language plpgsql security definer set search_path=''
+as $
+declare
+  v_sale public.sales%rowtype;
+  v_item record;
+  v_channel text;
+begin
+  if not public.is_admin() then raise exception 'Yetkisiz'; end if;
+  select * into v_sale from public.sales where id=p_sale_id for update;
+  if not found then raise exception 'Satış bulunamadı.'; end if;
+  if not v_sale.accounted then raise exception 'Bu satış daha önce iade edilmiş veya muhasebeleştirilmemiş.'; end if;
+
+  if v_sale.stock_deducted then
+    for v_item in
+      select si.product_id,si.qty from public.sale_items si
+      where si.sale_id=v_sale.id order by si.product_id
+    loop
+      update public.products set stock=coalesce(stock,0)+v_item.qty where id=v_item.product_id;
+      if not found then raise exception 'İade edilecek ürün bulunamadı.'; end if;
+    end loop;
+  end if;
+
+  v_channel:=case when v_sale.payment_method in ('Nakit','Kapıda Nakit') then 'Nakit' else 'Banka / POS' end;
+  insert into public.ledger_entries(type,channel,title,amount)
+    values('İade',v_channel,'İade ('||coalesce(v_sale.sale_number,v_sale.id::text)||')',v_sale.total);
+  update public.sales set order_status='İade / İptal',stock_deducted=false,accounted=false,
+    payment_status='İade',status='refunded'
+    where id=v_sale.id;
+  return jsonb_build_object('success',true,'sale_number',v_sale.sale_number);
+end;
+$;
+
 -- 5) RLS and explicit Data API grants. Policies are recreated idempotently by name.
 alter table public.categories enable row level security;
 alter table public.products enable row level security;
@@ -449,6 +522,10 @@ revoke all on function public.get_demand_forecast() from public,anon;
 grant execute on function public.is_admin() to authenticated;
 grant execute on function public.is_arici_deposu_admin() to authenticated;
 grant execute on function public.get_demand_forecast() to authenticated;
+revoke all on function public.approve_web_order(uuid) from public,anon;
+grant execute on function public.approve_web_order(uuid) to authenticated;
+revoke all on function public.refund_sale(uuid) from public,anon;
+grant execute on function public.refund_sale(uuid) to authenticated;
 revoke all on function public.complete_pos_sale(jsonb) from public,anon;
 grant execute on function public.complete_pos_sale(jsonb) to authenticated;
 revoke all on function public.check_coupon(text) from public;
