@@ -683,7 +683,7 @@ async function completePosSale(doPrint){
   else if(pm==="Nakit")cash=tot;else bank=tot;
 
   const cust=cid?erpContacts.find(c=>c.id===cid):null,sid="POS-"+Date.now()+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
-  const {data:sale,error:sErr}=await sb.from("sales").insert({sale_number:sid,channel:"Dükkan",customer_id:cid,customer_name:cust?cust.name:"Perakende Müşteri",customer_phone:cust?cust.phone:"",subtotal:sub,discount:disc,total:tot,total_cost:cost,profit:tot-cost,payment_method:pm,payment_status:pm==="Veresiye"?"Veresiye":"Ödendi",order_status:"Tamamlandı",stock_deducted:true,accounted:true,note:document.getElementById("posNote").value.trim()}).select("id,sale_number").single();
+  const {data:sale,error:sErr}=await sb.from("sales").insert({sale_number:sid,channel:"Dükkan",contact_id:cid,customer_name:cust?cust.name:"Perakende Müşteri",customer_phone:cust?cust.phone:"",subtotal:sub,discount:disc,total:tot,total_cost:cost,profit:tot-cost,payment_method:pm,payment_status:pm==="Veresiye"?"Veresiye":"Ödendi",order_status:"Tamamlandı",stock_deducted:true,accounted:true,note:document.getElementById("posNote").value.trim()}).select("id,sale_number").single();
   if(sErr||!sale){showToast(sErr?.message||"Satış kaydı alınamadı.","err");return}
   const {error:itemErr}=await sb.from("sale_items").insert(items.map(x=>({sale_id:sale.id,product_id:x.p.id,product_name:x.p.name,qty:x.qty,quantity:x.qty,total:Number(x.p.price)*x.qty,unit_price:x.p.price,unit_cost:x.p.cost||0,vat_rate:x.p.vat||20,variant:""})));
   if(itemErr){await sb.from("sales").delete().eq("id",sale.id);showToast("Satış kalemleri kaydedilemedi: "+itemErr.message,"err");return}
