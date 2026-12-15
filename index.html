@@ -259,7 +259,7 @@ th{background:#f7f5ef}
     <div id="loginArea" style="max-width:380px;margin:20px auto">
       <h3>Yönetici Girişi (Supabase Auth)</h3>
       <p class="muted">Supabase &gt; Authentication &gt; Users bölümünde açtığınız e-posta ve (en az 6 haneli) şifrenizle giriş yapın.</p>
-      <div class="fgrid"><input id="adminEmail" type="email" value="aricideposu@gmail.com" placeholder="E-posta"><input id="adminPassword" type="password" placeholder="Şifre (en az 6 karakter)" onkeydown="if(event.key==='Enter')loginAdmin()"><button type="button" class="primary" onclick="loginAdmin()">Giriş Yap</button></div>
+      <div class="fgrid"><input id="adminEmail" type="email" value="aricldeposu@gmail.com" placeholder="E-posta"><input id="adminPassword" type="password" placeholder="Şifre (en az 6 karakter)" onkeydown="if(event.key==='Enter')loginAdmin()"><button type="button" class="primary" onclick="loginAdmin()">Giriş Yap</button></div>
       <div id="loginErr" class="err"></div>
     </div>
     <div id="adminArea" style="display:none">
@@ -419,7 +419,7 @@ function renderProducts(){
     const pct=Number(p.old_price)>Number(p.price)?Math.round((1-p.price/p.old_price)*100):0;
     const varSel=p.variants?.length?`<select id="vs-${String(p.id)}" class="var-sel">${p.variants.map(v=>`<option value="${safeText(v)}">${safeText(v)}</option>`).join("")}</select>`:"";
     const fbImg=art("#faf6ed","#c88a24",catIcons[p.category]||"🐝",(p.category||"").slice(0,22));
-    return`<article class="card"><div class="photo" onclick="openDetail(${JSON.stringify(String(p.id))})">${pct?`<span class="disc-badge">%${pct} İndirim</span>`:""}<button type="button" class="fav-btn" onclick="event.stopPropagation();toggleFav(${JSON.stringify(String(p.id))})">${favs.includes(p.id)?"❤️":"🤍"}</button><img src="${prodImg(p)}" alt="${safeText(p.name)}" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='${fbImg}'}">${p.bulk?`<span class="bulk-badge">Çok Al Az Öde</span>`:""}</div><div class="det"><small style="color:var(--orange-d);font-weight:750">${safeText(p.category)}</small><h3 onclick="openDetail(${JSON.stringify(String(p.id))})">${safeText(p.name)}</h3><p>${safeText(p.description)}</p><div>${Number(p.old_price)>Number(p.price)?`<span class="old-p">${money(p.old_price)}</span>`:""}<span class="price">${money(p.price)}</span></div><small class="muted">${p.stock>0?`Stok: ${p.stock} adet • ${p.desi||1} Desi`:"Tükendi"}</small>${varSel}<button type="button" class="add" onclick="addFromCard(${JSON.stringify(String(p.id))},this)" ${p.stock<=0?"disabled":""}>${p.stock<=0?"Stokta Yok":"🛒 Sepete Ekle"}</button></div></article>`;
+    return`<article class="card"><div class="photo" onclick="openDetail('${String(p.id)}')">${pct?`<span class="disc-badge">%${pct} İndirim</span>`:""}<button type="button" class="fav-btn" onclick="event.stopPropagation();toggleFav('${String(p.id)}')">${favs.includes(p.id)?"❤️":"🤍"}</button><img src="${prodImg(p)}" alt="${safeText(p.name)}" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='${fbImg}'}">${p.bulk?`<span class="bulk-badge">Çok Al Az Öde</span>`:""}</div><div class="det"><small style="color:var(--orange-d);font-weight:750">${safeText(p.category)}</small><h3 onclick="openDetail('${String(p.id)}')">${safeText(p.name)}</h3><p>${safeText(p.description)}</p><div>${Number(p.old_price)>Number(p.price)?`<span class="old-p">${money(p.old_price)}</span>`:""}<span class="price">${money(p.price)}</span></div><small class="muted">${p.stock>0?`Stok: ${p.stock} adet • ${p.desi||1} Desi`:"Tükendi"}</small>${varSel}<button type="button" class="add" onclick="addFromCard('${String(p.id)}',this)" ${p.stock<=0?"disabled":""}>${p.stock<=0?"Stokta Yok":"🛒 Sepete Ekle"}</button></div></article>`;
   }).join(""):'<div class="box" style="grid-column:1/-1;text-align:center"><p class="muted">Ürün bulunamadı.</p><button type="button" class="primary" onclick="resetFilters()">Tüm Ürünleri Göster</button></div>';
 }
 
@@ -517,29 +517,69 @@ function sendLastWa(){if(!lastOrder)return;const d=String(settings.whatsapp||"")
 function sendWa(){const items=getResolvedCart();if(!items.length){showToast("Sepet boş.","err");return}const d=String(settings.whatsapp||"").replace(/\D/g,"");if(!d){showToast("WhatsApp ekleyin.","err");return}window.open(`https://wa.me/${d}?text=${encodeURIComponent(`Merhaba ${settings.storeName}, sepetim:\n`+items.map(i=>`• ${i.name} ×${i.qty}`).join("\n")+`\nToplam: ${document.getElementById("cartTotal").textContent}`)}`,"_blank")}
 async function sendIg(){const items=getResolvedCart();if(!items.length){showToast("Sepet boş.","err");return}try{await navigator.clipboard.writeText(`Merhaba, siparişim:\n`+items.map(i=>`• ${i.name} ×${i.qty}`).join("\n")+`\nToplam: ${document.getElementById("cartTotal").textContent}`);showToast("Kopyalandı!");window.open(safeUrl(settings.instagram,"https://instagram.com/aricideposu"),"_blank")}catch{showToast("Kopyalanamadı.","err")}}
 
+async function checkAdminAccess(){
+  const {data,isError}=await (async()=>{
+    const r=await sb.rpc("is_admin");
+    return {data:r.data,isError:r.error};
+  })();
+  if(isError) throw new Error("Yönetici kontrolü başarısız: "+isError.message);
+  // Supabase scalar boolean, one-row table, and JSON return shapes are handled.
+  const allowed = data === true || data === 1 || data === "true" ||
+    (Array.isArray(data) && data.some(x=>x===true || x?.is_admin===true || x?.is_admin===1)) ||
+    (data && typeof data === "object" && (data.is_admin===true || data.is_admin===1 || data.is_admin==="true"));
+  return !!allowed;
+}
 async function openAdmin(){
   document.getElementById("adminOverlay").classList.add("open");
-  document.getElementById("loginErr").style.display="none";
-  const {data:{session}}=await sb.auth.getSession();
-  if(session){
-    const {data:isAdm}=await sb.rpc("is_admin");
-    if(isAdm){document.getElementById("loginArea").style.display="none";document.getElementById("adminArea").style.display="block";loadAdminData();return}
+  const errBox=document.getElementById("loginErr");
+  errBox.style.display="none";
+  try{
+    const {data,error}=await sb.auth.getSession();
+    if(error) throw error;
+    if(data?.session){
+      const allowed=await checkAdminAccess();
+      if(!allowed) throw new Error("Bu hesapta yönetici yetkisi bulunamadı.");
+      document.getElementById("loginArea").style.display="none";
+      document.getElementById("adminArea").style.display="block";
+      await loadAdminData();
+      return;
+    }
+    document.getElementById("loginArea").style.display="block";
+    document.getElementById("adminArea").style.display="none";
+  }catch(err){
+    document.getElementById("loginArea").style.display="block";
+    document.getElementById("adminArea").style.display="none";
+    errBox.textContent=err.message||"Oturum kontrol edilemedi.";
+    errBox.style.display="block";
   }
-  document.getElementById("loginArea").style.display="block";document.getElementById("adminArea").style.display="none";
 }
 function closeAdmin(){document.getElementById("adminOverlay").classList.remove("open")}
 async function loginAdmin(){
   const errBox=document.getElementById("loginErr");
-  const email=document.getElementById("adminEmail").value.trim(),password=document.getElementById("adminPassword").value;
+  const email=document.getElementById("adminEmail").value.trim();
+  const password=document.getElementById("adminPassword").value;
   errBox.style.display="none";
-  const {error}=await sb.auth.signInWithPassword({email,password});
-  if(error){errBox.textContent="Giriş başarısız: "+error.message;errBox.style.display="block";showToast(error.message,"err");return}
-  const {data:isAdm,error:admErr}=await sb.rpc("is_admin");
-  if(admErr||!isAdm){await sb.auth.signOut();errBox.textContent="Bu hesabın yönetici yetkisi yok (admin_users tablosuna eklenmeli).";errBox.style.display="block";return}
-  document.getElementById("loginArea").style.display="none";document.getElementById("adminArea").style.display="block";
-  loadAdminData();showToast("Yönetim paneli açıldı.");
+  if(!email||!password){errBox.textContent="E-posta ve şifre alanlarını doldurun.";errBox.style.display="block";return}
+  const btn=document.querySelector('#loginArea button[onclick="loginAdmin()"]');
+  if(btn){btn.disabled=true;btn.textContent="Kontrol ediliyor..."}
+  try{
+    const {data,error}=await sb.auth.signInWithPassword({email,password});
+    if(error) throw new Error("Giriş başarısız: "+error.message);
+    const allowed=await checkAdminAccess();
+    if(!allowed){await sb.auth.signOut();throw new Error("E-posta ve şifre doğru, ancak yönetici kontrolü false döndü. Supabase is_admin fonksiyonunu düzeltmek gerekiyor.")}
+    document.getElementById("loginArea").style.display="none";
+    document.getElementById("adminArea").style.display="block";
+    await loadAdminData();
+    showToast("Yönetim paneli açıldı.");
+  }catch(err){
+    errBox.textContent=err.message||"Giriş sırasında hata oluştu.";
+    errBox.style.display="block";
+    if(sb.auth) await sb.auth.signOut().catch(()=>{});
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent="Giriş Yap"}
+  }
 }
-async function logoutAdmin(){await sb.auth.signOut();openAdmin()}
+async function logoutAdmin(){await sb.auth.signOut();await openAdmin()}
 function toggleAutoPrint(){settings.autoPrint=document.getElementById("autoPrintToggle").checked;try{localStorage.setItem("ad_autoprint",settings.autoPrint?"1":"0")}catch{}showToast(settings.autoPrint?"Oto-yazdırma AÇIK":"Oto-yazdırma KAPALI")}
 
 async function loadAdminData(){
