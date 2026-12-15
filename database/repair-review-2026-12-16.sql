@@ -315,6 +315,15 @@ begin
 end;
 $$;
 
+-- Ensure this public catalogue view obeys the caller's RLS policies.
+create or replace view public.store_products
+with (security_invoker = true)
+as
+select id, sku, name, category, old_price, price, vat, stock,
+       min_stock, desi, bulk, variants, description, image_url
+from public.products
+where active = true;
+
 -- Restrict privileged RPCs; public checkout, tracking and coupon validation remain public.
 revoke all on function public.is_admin() from public, anon;
 revoke all on function public.is_arici_deposu_admin() from public, anon;
