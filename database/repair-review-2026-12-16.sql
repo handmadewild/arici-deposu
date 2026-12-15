@@ -312,6 +312,12 @@ alter table public.customers enable row level security;
 alter table public.profiles enable row level security;
 alter table public.admin_users enable row level security;
 alter table public.urunler enable row level security;
+alter table public.ayarlar enable row level security;
+alter table public.muhasebe enable row level security;
+alter table public.musteriler enable row level security;
+alter table public.siparisler enable row level security;
+alter table public.stok_hareketleri enable row level security;
+alter table public.tedarikciler enable row level security;
 alter table public.hives enable row level security;
 alter table public.hive_logs enable row level security;
 
@@ -319,7 +325,8 @@ alter table public.hive_logs enable row level security;
 revoke all on table public.categories,public.products,public.settings,public.coupons,
   public.contacts,public.sales,public.sale_items,public.ledger_entries,public.stock_movements,
   public.expenses,public.suppliers,public.warehouses,public.customers,public.profiles,
-  public.admin_users,public.urunler,public.hives,public.hive_logs
+  public.admin_users,public.urunler,public.ayarlar,public.muhasebe,public.musteriler,
+  public.siparisler,public.stok_hareketleri,public.tedarikciler,public.hives,public.hive_logs
   from anon,authenticated;
 revoke all on public.store_products from anon,authenticated;
 
@@ -392,6 +399,24 @@ create policy "Admins read admin users" on public.admin_users for select to auth
   using((select public.is_admin()));
 drop policy if exists "Admins manage legacy urunler" on public.urunler;
 create policy "Admins manage legacy urunler" on public.urunler for all to authenticated
+  using((select public.is_admin())) with check((select public.is_admin()));
+drop policy if exists "Admins manage legacy ayarlar" on public.ayarlar;
+create policy "Admins manage legacy ayarlar" on public.ayarlar for all to authenticated
+  using((select public.is_admin())) with check((select public.is_admin()));
+drop policy if exists "Admins manage legacy muhasebe" on public.muhasebe;
+create policy "Admins manage legacy muhasebe" on public.muhasebe for all to authenticated
+  using((select public.is_admin())) with check((select public.is_admin()));
+drop policy if exists "Admins manage legacy musteriler" on public.musteriler;
+create policy "Admins manage legacy musteriler" on public.musteriler for all to authenticated
+  using((select public.is_admin())) with check((select public.is_admin()));
+drop policy if exists "Admins manage legacy siparisler" on public.siparisler;
+create policy "Admins manage legacy siparisler" on public.siparisler for all to authenticated
+  using((select public.is_admin())) with check((select public.is_admin()));
+drop policy if exists "Admins manage legacy stok hareketleri" on public.stok_hareketleri;
+create policy "Admins manage legacy stok hareketleri" on public.stok_hareketleri for all to authenticated
+  using((select public.is_admin())) with check((select public.is_admin()));
+drop policy if exists "Admins manage legacy tedarikciler" on public.tedarikciler;
+create policy "Admins manage legacy tedarikciler" on public.tedarikciler for all to authenticated
   using((select public.is_admin())) with check((select public.is_admin()));
 
 drop policy if exists "Owners manage hives" on public.hives;
