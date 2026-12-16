@@ -329,7 +329,7 @@ $$;
 -- stock/accounting changes together, preventing partial approvals and double refunds.
 create or replace function public.approve_web_order(p_sale_id uuid)
 returns jsonb language plpgsql security definer set search_path=''
-as $
+as $$
 declare
   v_sale public.sales%rowtype;
   v_item record;
@@ -367,7 +367,7 @@ $;
 
 create or replace function public.refund_sale(p_sale_id uuid)
 returns jsonb language plpgsql security definer set search_path=''
-as $
+as $$
 declare
   v_sale public.sales%rowtype;
   v_item record;
