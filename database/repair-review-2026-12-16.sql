@@ -451,7 +451,7 @@ begin
     raise exception 'Geçersiz stok miktarı.';
   end if;
   if p_unit_cost is not null and p_unit_cost<0 then raise exception 'Birim maliyet negatif olamaz.'; end if;
-  if p_payment_method not in ('Nakit','Banka / POS','Tedarikçi Borcu') then
+  if p_payment_method not in ('Nakit','Banka / POS','Tedarikçi Borcu','Kayıtsız') then
     raise exception 'Geçersiz ödeme yöntemi.';
   end if;
   select * into v_product from public.products where id=p_product_id for update;
@@ -460,10 +460,10 @@ begin
 
   if p_payment_method='Tedarikçi Borcu' then
     if p_supplier_id is null then raise exception 'Tedarikçi seçin.'; end if;
-    perform 1 from public.contacts where id=p_supplier_id for update;
+    perform 1 from public.contacts where id=p_supplier_id and type='Tedarikçi' for update;
     if not found then raise exception 'Tedarikçi kaydı bulunamadı.'; end if;
     update public.contacts set balance=coalesce(balance,0)+v_amount where id=p_supplier_id;
-  else
+  elsif p_payment_method<>'Kayıtsız' then
     insert into public.ledger_entries(type,channel,title,amount)
       values('Stok Alımı',p_payment_method,'Stok Alımı: '||v_product.name,v_amount);
   end if;
