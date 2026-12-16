@@ -26,7 +26,11 @@ alter table public.sales
   add column if not exists cargo_firm text,
   add column if not exists tracking_no text,
   add column if not exists printed boolean not null default false,
-  add column if not exists contact_id bigint;
+  add column if not exists contact_id bigint,
+  add column if not exists cash_amount numeric not null default 0,
+  add column if not exists card_amount numeric not null default 0,
+  add column if not exists bank_amount numeric not null default 0,
+  add column if not exists credit_amount numeric not null default 0;
 
 do $$
 begin
@@ -304,9 +308,11 @@ begin
   end if;
 
   insert into public.sales(sale_number,channel,contact_id,customer_name,customer_phone,subtotal,discount,total,
-    total_cost,profit,payment_method,payment_status,order_status,status,stock_deducted,accounted,note)
+    total_cost,profit,payment_method,cash_amount,card_amount,bank_amount,credit_amount,
+    payment_status,order_status,status,stock_deducted,accounted,note)
   values(v_number,'Dükkan',v_contact_id,v_contact_name,v_contact_phone,v_sub,v_discount,v_total,
-    v_cost,v_total-v_cost,v_method,case when v_credit>0 then 'Veresiye' else 'Ödendi' end,
+    v_cost,v_total-v_cost,v_method,v_cash,v_card,v_bank,v_credit,
+    case when v_credit>0 then 'Veresiye' else 'Ödendi' end,
     'Tamamlandı','completed',true,true,coalesce(p_payload->>'note',''))
   returning id into v_sale_id;
 
@@ -360,6 +366,10 @@ begin
   insert into public.ledger_entries(type,channel,title,amount)
     values('Gelir',v_channel,'İnternet ('||coalesce(v_sale.sale_number,v_sale.id::text)||')',v_sale.total);
   update public.sales set stock_deducted=true,accounted=true,payment_status='Ödendi',
+    cash_amount=case when payment_method='Kapıda Nakit' then total else 0 end,
+    card_amount=0,
+    bank_amount=case when payment_method='Kapıda Nakit' then 0 else total end,
+    credit_amount=0,
     order_status=case when coalesce(order_status,'') in ('','Bekliyor') then 'Hazırlanıyor' else order_status end,
     status='completed'
     where id=v_sale.id;
@@ -390,9 +400,28 @@ begin
     end loop;
   end if;
 
-  v_channel:=case when v_sale.payment_method in ('Nakit','Kapıda Nakit') then 'Nakit' else 'Banka / POS' end;
-  insert into public.ledger_entries(type,channel,title,amount)
-    values('İade',v_channel,'İade ('||coalesce(v_sale.sale_number,v_sale.id::text)||')',v_sale.total);
+  if coalesce(v_sale.cash_amount,0)+coalesce(v_sale.card_amount,0)+
+     coalesce(v_sale.bank_amount,0)+coalesce(v_sale.credit_amount,0)=0 then
+    -- Backward-compatible fallback for any older sale without split amounts.
+    v_channel:=case when v_sale.payment_method in ('Nakit','Kapıda Nakit') then 'Nakit' else 'Banka / POS' end;
+    insert into public.ledger_entries(type,channel,title,amount)
+      values('İade',v_channel,'İade ('||coalesce(v_sale.sale_number,v_sale.id::text)||')',v_sale.total);
+  else
+    if coalesce(v_sale.cash_amount,0)>0 then
+      insert into public.ledger_entries(type,channel,title,amount)
+        values('İade','Nakit','İade ('||coalesce(v_sale.sale_number,v_sale.id::text)||') - Nakit',v_sale.cash_amount);
+    end if;
+    if coalesce(v_sale.card_amount,0)+coalesce(v_sale.bank_amount,0)>0 then
+      insert into public.ledger_entries(type,channel,title,amount)
+        values('İade','Banka / POS','İade ('||coalesce(v_sale.sale_number,v_sale.id::text)||') - Kart/Havale',
+          coalesce(v_sale.card_amount,0)+coalesce(v_sale.bank_amount,0));
+    end if;
+    if coalesce(v_sale.credit_amount,0)>0 then
+      update public.contacts set balance=balance-v_sale.credit_amount where id=v_sale.contact_id;
+      insert into public.ledger_entries(type,channel,title,amount)
+        values('İade','Veresiye','İade ('||coalesce(v_sale.sale_number,v_sale.id::text)||') - Veresiye',v_sale.credit_amount);
+    end if;
+  end if;
   update public.sales set order_status='İade / İptal',stock_deducted=false,accounted=false,
     payment_status='İade',status='refunded'
     where id=v_sale.id;
