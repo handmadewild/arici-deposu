@@ -221,7 +221,7 @@ begin
                   else v_prod.price end;
     insert into public.sale_items(sale_id,product_id,product_name,variant,qty,quantity,unit_price,unit_cost,vat_rate,total)
     values(v_sale_id,v_prod.id,v_prod.name,coalesce(v_item->>'variant',''),v_qty,v_qty,
-           v_price,coalesce(v_prod.cost,0),v_prod.vat,v_price*v_qty);
+           v_price,coalesce(v_prod.cost,0),coalesce(v_prod.vat,20),v_price*v_qty);
   end loop;
   return jsonb_build_object('id',v_sale_number,'sale_number',v_sale_number,'total',v_total,
                             'shipping',v_shipping,'subsidy',v_subsidy,'discount',v_disc);
@@ -276,7 +276,9 @@ begin
     v_qty:=coalesce((v_item->>'qty')::integer,0);
     if v_qty<1 or v_qty>1000 then raise exception 'Geçersiz miktar.'; end if;
     select * into v_prod from public.products p where p.id=(v_item->>'id')::uuid and p.active=true for update;
-    if not found or coalesce(v_prod.stock,0)<v_qty then raise exception 'Stok yetersiz veya ürün bulunamadı.'; end if;
+    if not found or coalesce(v_prod.stock,0)<v_qty or coalesce(v_prod.price,0)<=0 then
+      raise exception 'Stok yetersiz, ürün bulunamadı veya fiyat geçersiz.';
+    end if;
     v_sub:=v_sub+v_prod.price*v_qty; v_cost:=v_cost+coalesce(v_prod.cost,0)*v_qty;
   end loop;
 
@@ -312,7 +314,7 @@ begin
     v_qty:=(v_item->>'qty')::integer;
     select * into v_prod from public.products p where p.id=(v_item->>'id')::uuid;
     insert into public.sale_items(sale_id,product_id,product_name,variant,qty,quantity,unit_price,unit_cost,vat_rate,total)
-    values(v_sale_id,v_prod.id,v_prod.name,'',v_qty,v_qty,v_prod.price,v_prod.cost,v_prod.vat,v_prod.price*v_qty);
+    values(v_sale_id,v_prod.id,v_prod.name,'',v_qty,v_qty,v_prod.price,coalesce(v_prod.cost,0),coalesce(v_prod.vat,20),v_prod.price*v_qty);
     update public.products set stock=stock-v_qty where id=v_prod.id;
   end loop;
 
