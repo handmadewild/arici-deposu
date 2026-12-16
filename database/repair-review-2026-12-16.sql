@@ -365,7 +365,7 @@ begin
     where id=v_sale.id;
   return jsonb_build_object('success',true,'sale_number',v_sale.sale_number);
 end;
-$;
+$$;
 
 create or replace function public.refund_sale(p_sale_id uuid)
 returns jsonb language plpgsql security definer set search_path=''
@@ -398,7 +398,7 @@ begin
     where id=v_sale.id;
   return jsonb_build_object('success',true,'sale_number',v_sale.sale_number);
 end;
-$;
+$$;
 
 -- 4c) Atomic stock receipt: inventory and its payment/supplier balance stay in sync.
 create or replace function public.receive_stock(
@@ -442,7 +442,7 @@ begin
   return jsonb_build_object('success',true,'product_id',p_product_id,
     'stock',coalesce(v_product.stock,0)+p_quantity,'amount',v_amount);
 end;
-$;
+$$;
 
 -- 5) RLS and explicit Data API grants. Policies are recreated idempotently by name.
 alter table public.categories enable row level security;
