@@ -269,6 +269,9 @@ declare
   v_number text:='POS-'||upper(substr(replace(gen_random_uuid()::text,'-',''),1,12)); v_sale_id uuid;
 begin
   if not public.is_admin() then raise exception 'Yetkisiz'; end if;
+  if v_method not in ('Nakit','Kredi Kartı (POS)','Havale / EFT','Veresiye','Parçalı') then
+    raise exception 'Geçersiz ödeme yöntemi.';
+  end if;
   if jsonb_typeof(coalesce(p_payload->'items','[]'::jsonb))<>'array'
      or jsonb_array_length(coalesce(p_payload->'items','[]'::jsonb))=0 then raise exception 'Fiş boş.'; end if;
   if exists(select 1 from jsonb_array_elements(p_payload->'items') e(value)
