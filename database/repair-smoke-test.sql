@@ -41,7 +41,7 @@ select (public.place_web_order(jsonb_build_object(
   'customerName','CI Alıcı','customerPhone','05551234567',
   'customerAddress','Test adresi, İstanbul','deliveryType','standard',
   'paymentMethod','Havale / EFT','couponCode','ARICI10','note','CI test'
-))->>'sale_number' as web_order_code \gset
+)))->>'sale_number' as web_order_code \gset
 select public.track_order(:'web_order_code','05551234567')->>'sale_number';
 
 -- The anonymous customer cannot call the admin predicate.
