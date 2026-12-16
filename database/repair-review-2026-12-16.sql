@@ -398,6 +398,50 @@ begin
 end;
 $;
 
+-- 4c) Atomic stock receipt: inventory and its payment/supplier balance stay in sync.
+create or replace function public.receive_stock(
+  p_product_id uuid,
+  p_quantity integer,
+  p_unit_cost numeric default null,
+  p_payment_method text default 'Nakit',
+  p_supplier_id bigint default null
+)
+returns jsonb language plpgsql security definer set search_path=''
+as $
+declare
+  v_product public.products%rowtype;
+  v_amount numeric;
+begin
+  if not public.is_admin() then raise exception 'Yetkisiz'; end if;
+  if p_quantity is null or p_quantity<1 or p_quantity>100000 then
+    raise exception 'Geçersiz stok miktarı.';
+  end if;
+  if p_unit_cost is not null and p_unit_cost<0 then raise exception 'Birim maliyet negatif olamaz.'; end if;
+  if p_payment_method not in ('Nakit','Banka / POS','Tedarikçi Borcu') then
+    raise exception 'Geçersiz ödeme yöntemi.';
+  end if;
+  select * into v_product from public.products where id=p_product_id for update;
+  if not found then raise exception 'Ürün bulunamadı.'; end if;
+  v_amount:=p_quantity*coalesce(nullif(p_unit_cost,0),v_product.cost,0);
+
+  if p_payment_method='Tedarikçi Borcu' then
+    if p_supplier_id is null then raise exception 'Tedarikçi seçin.'; end if;
+    perform 1 from public.contacts where id=p_supplier_id for update;
+    if not found then raise exception 'Tedarikçi kaydı bulunamadı.'; end if;
+    update public.contacts set balance=coalesce(balance,0)+v_amount where id=p_supplier_id;
+  else
+    insert into public.ledger_entries(type,channel,title,amount)
+      values('Stok Alımı',p_payment_method,'Stok Alımı: '||v_product.name,v_amount);
+  end if;
+
+  update public.products set stock=coalesce(stock,0)+p_quantity,
+    cost=coalesce(nullif(p_unit_cost,0),cost)
+    where id=p_product_id;
+  return jsonb_build_object('success',true,'product_id',p_product_id,
+    'stock',coalesce(v_product.stock,0)+p_quantity,'amount',v_amount);
+end;
+$;
+
 -- 5) RLS and explicit Data API grants. Policies are recreated idempotently by name.
 alter table public.categories enable row level security;
 alter table public.products enable row level security;
@@ -552,6 +596,8 @@ revoke all on function public.get_demand_forecast() from public,anon;
 grant execute on function public.is_admin() to authenticated;
 grant execute on function public.is_arici_deposu_admin() to authenticated;
 grant execute on function public.get_demand_forecast() to authenticated;
+revoke all on function public.receive_stock(uuid,integer,numeric,text,bigint) from public,anon;
+grant execute on function public.receive_stock(uuid,integer,numeric,text,bigint) to authenticated;
 revoke all on function public.approve_web_order(uuid) from public,anon;
 grant execute on function public.approve_web_order(uuid) to authenticated;
 revoke all on function public.refund_sale(uuid) from public,anon;
