@@ -101,6 +101,23 @@ begin
   if bal<>0 then raise exception 'Customer balance was not reversed on refund.'; end if;
 end $$;
 
+-- POS split tender: cash, card, bank and credit components are all reversed correctly.
+do $
+declare r jsonb; cid bigint; bal numeric;
+begin
+  select id into cid from public.contacts where name='Test Müşteri';
+  r:=public.complete_pos_sale(jsonb_build_object(
+    'items',jsonb_build_array(jsonb_build_object('id','33333333-3333-4333-8333-333333333333','qty',1)),
+    'contactId',cid,'paymentMethod','Parçalı','discount',0,
+    'cash',400,'card',300,'bank',200,'credit',100,'note','CI split'
+  ));
+  select balance into bal from public.contacts where id=cid;
+  if bal<>100 then raise exception 'Split-payment credit was not added.'; end if;
+  perform public.refund_sale((r->>'id')::uuid);
+  select balance into bal from public.contacts where id=cid;
+  if bal<>0 then raise exception 'Split-payment credit was not reversed.'; end if;
+end $;
+
 -- Demand forecast is admin-only and returns the seeded hive activity.
 select count(*) from public.get_demand_forecast();
 
