@@ -645,4 +645,6 @@ grant execute on function public.place_web_order(jsonb) to anon,authenticated;
 revoke all on function public.track_order(text,text) from public;
 grant execute on function public.track_order(text,text) to anon,authenticated;
 
+notify pgrst, 'reload schema';
+
 commit;
