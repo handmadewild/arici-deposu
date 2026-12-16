@@ -5,7 +5,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [repair/database-code-alignment-2026-12-16]
+    branches: [repair/database-code-alignment-2026-12-16, repair/production-alignment-2026-12-16]
 
 jobs:
   static-validation:
