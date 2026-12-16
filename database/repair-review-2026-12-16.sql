@@ -499,8 +499,6 @@ alter table public.musteriler enable row level security;
 alter table public.siparisler enable row level security;
 alter table public.stok_hareketleri enable row level security;
 alter table public.tedarikciler enable row level security;
-alter table public.hives enable row level security;
-alter table public.hive_logs enable row level security;
 
 -- Remove broad default grants first, then grant only what each client needs.
 revoke all on table public.categories,public.products,public.settings,public.coupons,
@@ -521,7 +519,6 @@ grant select,insert,update,delete on public.categories,public.products,public.se
   public.stock_movements,public.expenses,public.suppliers,public.warehouses,
   public.customers,public.profiles,public.urunler to authenticated;
 grant select on public.admin_users to authenticated;
-grant select,insert,update,delete on public.hives,public.hive_logs to authenticated;
 
 drop policy if exists "Public can read categories" on public.categories;
 drop policy if exists "Admins manage categories" on public.categories;
@@ -599,13 +596,6 @@ create policy "Admins manage legacy stok hareketleri" on public.stok_hareketleri
 drop policy if exists "Admins manage legacy tedarikciler" on public.tedarikciler;
 create policy "Admins manage legacy tedarikciler" on public.tedarikciler for all to authenticated
   using((select public.is_admin())) with check((select public.is_admin()));
-
-drop policy if exists "Owners manage hives" on public.hives;
-create policy "Owners manage hives" on public.hives for all to authenticated
-  using((select auth.uid())=owner_id) with check((select auth.uid())=owner_id);
-drop policy if exists "Owners manage hive logs" on public.hive_logs;
-create policy "Owners manage hive logs" on public.hive_logs for all to authenticated
-  using((select auth.uid())=owner_id) with check((select auth.uid())=owner_id);
 
 -- The catalogue view must obey the caller's RLS policies.
 alter view public.store_products set (security_invoker=true);
