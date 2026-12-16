@@ -102,7 +102,7 @@ begin
 end $$;
 
 -- POS split tender: cash, card, bank and credit components are all reversed correctly.
-do $
+do $$
 declare r jsonb; cid bigint; bal numeric;
 begin
   select id into cid from public.contacts where name='Test Müşteri';
