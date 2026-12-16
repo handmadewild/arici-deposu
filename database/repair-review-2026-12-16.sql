@@ -99,7 +99,7 @@ create or replace function public.place_web_order(p_payload jsonb)
 returns jsonb language plpgsql security definer set search_path=''
 as $$
 declare
-  v_item jsonb; v_prod public.products%rowtype; v_qty integer; v_price numeric;
+  v_item jsonb; v_prod public.products%rowtype; v_qty integer; v_stock_qty integer; v_price numeric;
   v_sub numeric:=0; v_cost numeric:=0; v_desi numeric:=0; v_disc numeric:=0;
   v_after numeric:=0; v_gross numeric:=0; v_ship_mode text; v_ship_fixed numeric;
   v_ship_base numeric; v_ship_desi numeric; v_free numeric; v_max_pct numeric;
@@ -141,11 +141,6 @@ begin
   if jsonb_array_length(p_payload->'items')>50 then
     raise exception 'Sepette en fazla 50 farklı ürün olabilir.';
   end if;
-  if exists(select 1 from jsonb_array_elements(p_payload->'items') e(value)
-            group by e.value->>'id' having count(*)>1) then
-    raise exception 'Aynı ürün sepet içinde birden fazla satırda bulunamaz.';
-  end if;
-
   select coalesce((select value::numeric from public.settings where key='shippingCost'),90) into v_ship_fixed;
   select coalesce((select value from public.settings where key='shippingMode'),'desi') into v_ship_mode;
   select coalesce((select value::numeric from public.settings where key='shipBase'),65) into v_ship_base;
@@ -163,7 +158,10 @@ begin
     if v_qty<1 or v_qty>1000 then raise exception 'Geçersiz ürün miktarı.'; end if;
     select * into v_prod from public.products p
       where p.id=(v_item->>'id')::uuid and p.active=true for share;
-    if not found or coalesce(v_prod.stock,0)<v_qty or coalesce(v_prod.price,0)<=0 then
+    select coalesce(sum((e.value->>'qty')::integer),0)::integer into v_stock_qty
+      from jsonb_array_elements(p_payload->'items') e(value)
+      where e.value->>'id'=v_item->>'id';
+    if not found or coalesce(v_prod.stock,0)<v_stock_qty or coalesce(v_prod.price,0)<=0 then
       raise exception 'Ürün bulunamadı, fiyatı geçersiz veya stok yetersiz.';
     end if;
     if nullif(v_item->>'variant','') is not null and
