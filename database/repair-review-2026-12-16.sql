@@ -158,10 +158,11 @@ begin
     if v_qty<1 or v_qty>1000 then raise exception 'Geçersiz ürün miktarı.'; end if;
     select * into v_prod from public.products p
       where p.id=(v_item->>'id')::uuid and p.active=true for share;
+    if not found then raise exception 'Ürün bulunamadı veya pasif.'; end if;
     select coalesce(sum((e.value->>'qty')::integer),0)::integer into v_stock_qty
       from jsonb_array_elements(p_payload->'items') e(value)
       where e.value->>'id'=v_item->>'id';
-    if not found or coalesce(v_prod.stock,0)<v_stock_qty or coalesce(v_prod.price,0)<=0 then
+    if coalesce(v_prod.stock,0)<v_stock_qty or coalesce(v_prod.price,0)<=0 then
       raise exception 'Ürün bulunamadı, fiyatı geçersiz veya stok yetersiz.';
     end if;
     if nullif(v_item->>'variant','') is not null and
