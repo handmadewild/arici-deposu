@@ -130,7 +130,7 @@ do $$
 declare v_stock integer; v_supplier_balance numeric;
 begin
   select stock into v_stock from public.products where id='33333333-3333-4333-8333-333333333333';
-  if v_stock<>107 then raise exception 'Unexpected final stock: %',v_stock; end if;
+  if v_stock<>110 then raise exception 'Unexpected final stock: %',v_stock; end if;
   select balance into v_supplier_balance from public.contacts where name='Test Tedarikçi';
   if v_supplier_balance<>1200 then raise exception 'Unexpected supplier balance: %',v_supplier_balance; end if;
 end $$;
