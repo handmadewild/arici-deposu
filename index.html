@@ -507,9 +507,8 @@ function getResolvedCart(){return cart.map(c=>{const p=products.find(x=>String(x
 function calcShipPreview(items,afterDisc,deliv){
   const desi=items.reduce((a,i)=>a+Number(i.desi||1)*i.qty,0);if(!items.length||deliv==="pickup")return{desi,shipping:0,text:deliv==="pickup"?"Sancaktepe–Çekmeköy mağazamızdan ücretsiz teslim.":""};
   const base=settings.shippingMode==="desi"?Number(settings.shipBase||65)+desi*Number(settings.shipPerDesi||8):Number(settings.shippingCost||90),exp=deliv==="express"?Number(settings.expressFee||55):0;
-  const fl=Number(settings.freeShipping||2500);
-  if(fl>0&&afterDisc>=fl&&deliv==="standard")return{desi,shipping:0,text:`${money(fl)} üzeri ücretsiz kargo (kâr koruması kasada hesaplanır).`};
-  return{desi,shipping:base+exp,text:`Tahmini kargo (${desi} desi)`+(exp?` + ${money(exp)} Hızlı`:"")};
+  const fl=Number(settings.freeShipping||2500),supported=fl>0&&afterDisc>=fl&&deliv==="standard";
+  return{desi,shipping:base+exp,text:supported?`${money(fl)} üzeri kargo desteği; kesin tutar kâr korumasına göre kasada hesaplanır.`:`Tahmini kargo (${desi} desi)`+(exp?` + ${money(exp)} Hızlı`:"")};
 }
 
 async function applyCoupon(){
@@ -530,7 +529,7 @@ function renderCart(){
   document.getElementById("shippingExplain").textContent=ship.text;document.getElementById("codRow").style.display=cod>0?"flex":"none";document.getElementById("cartCod").textContent=money(cod);
   document.getElementById("cartTotal").textContent=money(tot);document.getElementById("checkoutBox").style.display=items.length?"block":"none";document.getElementById("couponBox").style.display=items.length?"block":"none";document.getElementById("checkoutErr").style.display="none";
   const fl=Number(settings.freeShipping||2500),fb=document.getElementById("freeShipBanner");
-  if(items.length&&fl>0){fb.style.display="block";document.getElementById("freeShipBar").style.width=Math.min(100,Math.round(after/fl*100))+"%";document.getElementById("freeShipMsg").innerHTML=after>=fl?"🎉 <b>Ücretsiz kargo limiti aşıldı!</b>":`Kargo desteği için <b>${money(fl-after)}</b> daha ekleyin.`}else fb.style.display="none";
+  if(items.length&&fl>0){fb.style.display="block";document.getElementById("freeShipBar").style.width=Math.min(100,Math.round(after/fl*100))+"%";document.getElementById("freeShipMsg").innerHTML=after>=fl?"🎉 <b>Kargo desteği limiti aşıldı; kesin tutar kasada hesaplanır.</b>":`Kargo desteği için <b>${money(fl-after)}</b> daha ekleyin.`}else fb.style.display="none";
   document.getElementById("webPayInfo").innerHTML=pm==="Havale / EFT"?`<b>Banka:</b> ${safeText(settings.ibanName)}<br><code>${safeText(settings.iban)}</code>`:(pm.startsWith("Online")?"<b>Online kart henüz bağlı değil.</b> Sipariş talebi kaydedilir.":`<b>Kapıda Ödeme:</b> Teslimatta tahsil edilir.`);
   document.getElementById("cartItems").innerHTML=items.length?items.map((i,idx)=>`<div class="crow"><div><b>${safeText(i.name)}</b>${i.variant?` <span class="tag t-blue">${safeText(i.variant)}</span>`:""}<div class="muted">${money(i.effPrice)} × ${i.qty}</div></div><div class="qty"><button type="button" onclick="chgCart(${idx},-1)">−</button><b>${i.qty}</b><button type="button" onclick="chgCart(${idx},1)">+</button></div></div>`).join(""):'<p class="muted" style="margin:8px 0">Sepetiniz boş.</p>';
 }
