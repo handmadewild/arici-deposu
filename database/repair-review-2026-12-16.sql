@@ -409,7 +409,7 @@ create or replace function public.receive_stock(
   p_supplier_id bigint default null
 )
 returns jsonb language plpgsql security definer set search_path=''
-as $
+as $$
 declare
   v_product public.products%rowtype;
   v_amount numeric;
