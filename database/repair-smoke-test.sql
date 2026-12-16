@@ -116,7 +116,7 @@ begin
   perform public.refund_sale((r->>'id')::uuid);
   select balance into bal from public.contacts where id=cid;
   if bal<>0 then raise exception 'Split-payment credit was not reversed.'; end if;
-end $;
+end $$;
 
 -- Demand forecast is admin-only and returns the seeded hive activity.
 select count(*) from public.get_demand_forecast();
