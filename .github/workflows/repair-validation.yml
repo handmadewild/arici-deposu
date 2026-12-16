@@ -10,6 +10,19 @@ on:
 jobs:
   static-validation:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -51,5 +64,19 @@ jobs:
           from pglast import parse_sql
           sql = Path("database/repair-review-2026-12-16.sql").read_text(encoding="utf-8")
           parse_sql(sql)
+          bootstrap = Path("database/test-bootstrap.sql").read_text(encoding="utf-8")
+          parse_sql(bootstrap)
           print("PostgreSQL SQL grammar OK")
           PY
+      - name: Bootstrap isolated PostgreSQL
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f database/test-bootstrap.sql
+      - name: Apply repair SQL to isolated PostgreSQL
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f database/repair-review-2026-12-16.sql
+      - name: Run database RPC smoke tests
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f database/repair-smoke-test.sql
