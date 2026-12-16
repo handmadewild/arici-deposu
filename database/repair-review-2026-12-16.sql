@@ -299,7 +299,8 @@ begin
     if not found then raise exception 'Müşteri kaydı bulunamadı.'; end if;
   elsif v_contact_id is not null then
     select c.name,c.phone,c.balance into v_contact_name,v_contact_phone,v_balance
-      from public.contacts c where c.id=v_contact_id for update;
+      from public.contacts c where c.id=v_contact_id and c.type='Müşteri' for update;
+    if not found then raise exception 'Müşteri kaydı bulunamadı.'; end if;
   end if;
 
   insert into public.sales(sale_number,channel,contact_id,customer_name,customer_phone,subtotal,discount,total,
