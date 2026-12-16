@@ -72,6 +72,10 @@ select public.receive_stock(
 select public.receive_stock(
   '33333333-3333-4333-8333-333333333333',2,600,'Tedarikçi Borcu',:'supplier_id'::bigint
 );
+-- "Sadece Stok" is intentionally not entered into the cash ledger.
+select public.receive_stock(
+  '33333333-3333-4333-8333-333333333333',3,600,'Kayıtsız',null
+);
 
 -- POS cash sale and refund.
 do $$
